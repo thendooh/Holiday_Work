@@ -5,7 +5,7 @@ import type { ImpactSettings } from '../engine/timeline/impact';
 import { RAMP_TO_MOMENT, sourceInFor, STEADY } from '../engine/timeline/speedCurve';
 import type { Transition } from '../engine/timeline/transitions';
 
-/** Calm moves for calm music, big moves for the drop. Each list shows off its transitions in turn. */
+/** Calm moves for calm music, big moves for the drop. Spin is left out: it is a look to choose. */
 const CALM: Transition[] = [
   { kind: 'cross-zoom', feel: 'silky' },
   { kind: 'pan-left', feel: 'silky' },
@@ -15,7 +15,7 @@ const LIVELY: Transition[] = [
   { kind: 'pan-left', feel: 'snappy' },
   { kind: 'zoom-in', feel: 'snappy' },
   { kind: 'cut', feel: 'snappy' },
-  { kind: 'spin', feel: 'punchy' },
+  { kind: 'zoom-in', feel: 'punchy' },
   { kind: 'pan-up', feel: 'snappy' },
   { kind: 'zoom-out', feel: 'punchy' },
   { kind: 'cut', feel: 'snappy' },

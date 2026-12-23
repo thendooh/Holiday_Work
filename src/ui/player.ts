@@ -31,6 +31,13 @@ export class Player {
     this.#position = 0;
   }
 
+  /** Lets go of the song, so the browser can free its memory. */
+  unload(): void {
+    this.pause();
+    this.#audio = null;
+    this.#position = 0;
+  }
+
   async play(from = this.#position): Promise<void> {
     const audio = this.#audio;
     if (!audio) return;

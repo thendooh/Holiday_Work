@@ -109,6 +109,30 @@ main {
   height: 100%;
 }
 
+.project-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.guide-lines {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 5;
+  stroke-dasharray: 18 14;
+  pointer-events: none;
+  /* Keeps the lines readable over bright footage. */
+  filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.7));
+}
+
+.guide-lines text {
+  fill: rgb(255 255 255 / 0.9);
+  stroke: none;
+  font-size: 40px;
+}
+
 .stage .edit {
   position: absolute;
   inset: 0;
@@ -351,4 +375,14 @@ main {
 .look :is(input, select):focus-visible {
   outline: 3px solid var(--snare);
   outline-offset: 3px;
+}
+
+/* On phones the picture stays in view while its settings are changed. */
+@media (max-width: 48rem) {
+  .stage:has(.edit:not([hidden])) {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 1;
+    box-shadow: 0 0 0 0.5rem var(--dusk);
+  }
 }

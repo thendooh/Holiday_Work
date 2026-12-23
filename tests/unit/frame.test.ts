@@ -103,19 +103,21 @@ describe('impact effects', () => {
       const { camera } = impactAt(song, t, TASTEFUL);
       return Math.hypot(camera.x, camera.y);
     };
-    expect(Math.max(...[8.0, 8.02, 8.04, 8.06].map(size))).toBeGreaterThan(0.003);
+    expect(Math.max(...[8.0, 8.02, 8.04, 8.06].map(size))).toBeGreaterThan(0.002);
     expect(size(8.95)).toBeLessThan(0.001);
   });
 
+  // The limits are the product promise: a real phone video should look filmed, never cartoonish.
+  // 0.005 is about 10 pixels of a 1920-pixel frame.
   it('stays within tasteful limits for the whole song', () => {
     for (const time of times) {
-      const { camera, flash, rgb } = impactAt(song, time, TASTEFUL);
-      expect(Math.hypot(camera.x, camera.y)).toBeLessThanOrEqual(0.015);
-      expect(Math.abs(camera.angle)).toBeLessThanOrEqual(0.012);
+      const { camera, flash, rgb } = impactAt(song, time, { ...TASTEFUL, rgb: 1 });
+      expect(Math.hypot(camera.x, camera.y)).toBeLessThanOrEqual(0.005);
+      expect(Math.abs(camera.angle)).toBeLessThanOrEqual(0.003);
       expect(camera.zoom).toBeGreaterThanOrEqual(1);
-      expect(camera.zoom).toBeLessThanOrEqual(1.08);
-      expect(flash).toBeLessThanOrEqual(0.4);
-      expect(rgb).toBeLessThanOrEqual(0.004);
+      expect(camera.zoom).toBeLessThanOrEqual(1.025);
+      expect(flash).toBeLessThanOrEqual(0.2);
+      expect(rgb).toBeLessThanOrEqual(0.0015);
     }
   });
 
@@ -125,11 +127,15 @@ describe('impact effects', () => {
     let previous = 0;
     for (const time of times) {
       const { flash } = impactAt(song, time, wild);
-      if (flash > previous + 0.02) rises++;
+      if (flash > previous + 0.01) rises++;
       previous = flash;
     }
     expect(rises).toBeGreaterThan(0);
     expect(rises).toBeLessThanOrEqual(20);
+  });
+
+  it('leaves the color split off unless asked for', () => {
+    expect(times.every((time) => impactAt(song, time, TASTEFUL).rgb === 0)).toBe(true);
   });
 
   it('can be switched off completely', () => {

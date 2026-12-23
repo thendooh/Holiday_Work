@@ -24,8 +24,9 @@ describe('motion feels', () => {
       Math.max(...Array.from({ length: 200 }, (_, i) => settle(feel, i / 199)));
     expect(peak('snappy')).toBeLessThanOrEqual(1.0001);
     expect(peak('silky')).toBeLessThanOrEqual(1.0001);
-    expect(peak('punchy')).toBeGreaterThan(1.03);
-    expect(peak('punchy')).toBeLessThan(1.15);
+    expect(peak('punchy')).toBeGreaterThan(1.02);
+    // Any more reads as a cartoon spring.
+    expect(peak('punchy')).toBeLessThan(1.06);
   });
 });
 

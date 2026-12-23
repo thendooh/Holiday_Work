@@ -51,6 +51,10 @@ describe('demo edit', () => {
     }
   });
 
+  it('never spins by default: that is a look to choose, not one to be given', () => {
+    expect(shots.some((shot) => shot.transition.kind === 'spin')).toBe(false);
+  });
+
   it('still works for a song with no beat', () => {
     const silent = { ...song, beats: [], hits: [], drops: [], highlights: [], bpm: 0 };
     const edit = buildDemoEdit(silent, clips, TASTEFUL);

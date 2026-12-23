@@ -8,11 +8,18 @@ test.beforeEach(({ page }, { project }) => {
   return page.goto('/tests/harness/blank.html').then(() => undefined);
 });
 
-const run = <K extends keyof typeof Paint>(page: Page, name: K) =>
-  page.evaluate(async (fn) => {
-    const path = '/tests/harness/paint.ts';
-    return ((await import(path)) as Record<string, () => unknown>)[fn]();
-  }, name) as Promise<ReturnType<(typeof Paint)[K]>>;
+const run = <K extends keyof typeof Paint>(
+  page: Page,
+  name: K,
+  ...args: Parameters<(typeof Paint)[K]>
+) =>
+  page.evaluate(
+    async ([fn, input]) => {
+      const path = '/tests/harness/paint.ts';
+      return ((await import(path)) as Record<string, (...a: unknown[]) => unknown>)[fn](...input);
+    },
+    [name, args] as [string, unknown[]],
+  ) as Promise<ReturnType<(typeof Paint)[K]>>;
 
 test('no transition ever shows an empty edge', async ({ page }) => {
   // The clips are pure white (255). Mirrored edges may dim by a fifth, on purpose.
@@ -32,14 +39,36 @@ test('a frame is identical however you arrive at it', async ({ page }) => {
   expect(await run(page, 'repeatsExactly')).toBe(true);
 });
 
-test('the flash brightens skin without bleaching it or changing its color', async ({ page }) => {
-  for (const { before, during } of await run(page, 'skinUnderFlash')) {
-    const [r, g, b] = during;
-    expect(r + g + b).toBeGreaterThan(before[0] + before[1] + before[2]);
-    // Still warm, still in the same order, and with detail left in the highlights.
-    expect(r).toBeGreaterThan(g);
-    expect(g).toBeGreaterThan(b);
-    expect(r - b).toBeGreaterThan(0.6 * (before[0] - before[2]));
-    expect(r).toBeLessThan(254);
-  }
-});
+for (const [name, keepTasteful, mostTint, leastDetail] of [
+  ['tasteful effects', true, 0.05, 0.6],
+  // Turning the guard off allows a stronger look, but still never an unnatural face.
+  ['effects at full strength', false, 0.1, 0.3],
+] as const) {
+  test(`${name} keep every skin tone natural`, async ({ page }) => {
+    const faces = await run(page, 'skinThroughTheDrop', keepTasteful);
+    expect(faces).toHaveLength(20);
+    const sum = (color: number[]) => color[0] + color[1] + color[2];
+    for (const { skin, background, rest, drop } of faces) {
+      const label = `${skin} on ${background}`;
+      for (const part of ['lit', 'shaded'] as const) {
+        const before = rest[part];
+        const during = drop[part];
+        // Not muddied: never darker.
+        expect(sum(during), label).toBeGreaterThanOrEqual(sum(before));
+        // Not bleached: no channel reaches white.
+        expect(Math.max(...during), label).toBeLessThan(255);
+        // Not tinted or greyed: the mix of red, green and blue holds. Screens round colors to whole
+        // steps, which matters for the deepest tones, so one step is forgiven.
+        for (const channel of [0, 1, 2]) {
+          const share = (sum(during) * before[channel]) / sum(before);
+          expect(Math.abs(during[channel] - share), label).toBeLessThan(1.5 + mostTint * share);
+        }
+      }
+      // Not flattened: light and shade still shape the face.
+      const contrast = (face: typeof rest) => sum(face.lit) - sum(face.shaded);
+      expect(contrast(drop), label).toBeGreaterThan(leastDetail * contrast(rest));
+    }
+    const changed = faces.filter(({ rest, drop }) => sum(drop.lit) > sum(rest.lit));
+    expect(changed.length).toBeGreaterThan(15); // The flash really was on.
+  });
+}

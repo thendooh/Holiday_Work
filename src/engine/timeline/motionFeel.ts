@@ -43,7 +43,7 @@ export const FEELS: Record<MotionFeel, FeelShape> = {
     in: 0.4,
     power: 4,
     brake: 10,
-    bounce: 14,
+    bounce: 9,
   },
 };
 

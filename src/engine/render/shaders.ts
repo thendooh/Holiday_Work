@@ -60,19 +60,22 @@ void main() {
   vec3 result = sqrt(sum / float(samples));
 
   if (uFlash > 0.0) {
-    // Brighten by the strongest channel and move all three together, so skin keeps its own color
-    // and nothing bleaches to white.
-    float peak = max(max(result.r, result.g), max(result.b, 0.001));
-    result *= min(1.0, peak + uFlash * 1.6 * peak * (1.0 - peak)) / peak;
-    // Halation: on film, bright areas bleed a warm glow into what surrounds them.
+    // Nearby light strengthens the flash, as it does on film.
     float c = cos(uTo.w);
     float s = sin(uTo.w);
     vec2 point = mat2(c, s, -s, c) * view * exp(-uTo.z) + uTo.xy * vec2(aspect, 1.0);
     vec2 at = 1.0 - abs(mod(point / uSize + 0.5, 2.0) - 1.0);
     vec3 near = textureLod(uClip, at, uDetail + 5.0).rgb;
     float lit = smoothstep(0.45, 0.95, dot(near, vec3(0.299, 0.587, 0.114)));
-    vec3 glow = near * lit * vec3(1.0, 0.55, 0.25) * uFlash * 0.9;
-    result = 1.0 - (1.0 - result) * (1.0 - glow);
+
+    // Faces come first. Brighten by the strongest channel and move all three together, so a skin
+    // tone keeps its own mix of colors. The curve flattens before white, so nothing bleaches, and
+    // light is never added on top, which would turn deep skin grey.
+    float peak = max(max(result.r, result.g), max(result.b, 0.001));
+    float push = min(0.8, uFlash * (1.5 + 0.8 * lit));
+    result *= (peak + push * peak * (1.0 - peak)) / peak;
+    // Only a breath of warmth. More would tint faces.
+    result *= mix(vec3(1.0), vec3(1.0, 0.985, 0.94), uFlash);
   }
   color = vec4(result, uOpacity);
 }`;

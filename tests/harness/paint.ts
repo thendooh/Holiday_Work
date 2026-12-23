@@ -119,14 +119,47 @@ export function repeatsExactly(): boolean {
   return paint(describeFrame(edit, SONG, 4.05), clips).every((v, i) => v === first[i]);
 }
 
-/** Skin colors before and during the strongest tasteful flash. */
-export function skinUnderFlash(): { before: number[]; during: number[] }[] {
-  const { paint, colorAt } = setUp(32, 32);
-  return ['#f1c9a5', '#c68642', '#8d5524', '#4a2c1a'].map((skin) => {
-    const clips = [still(32, 32, [skin])];
-    const frame = describeFrame(twoShots('cut', 'snappy'), SONG, 2);
-    const before = colorAt(paint(frame, clips), 0.5, 0.5);
-    const during = colorAt(paint({ ...frame, flash: 0.36 }, clips), 0.5, 0.5);
-    return { before, during };
-  });
+/** The Monk Skin Tone scale: ten tones from light to deep, made to represent everyone. */
+const SKIN = [
+  '#f6ede4',
+  '#f3e7db',
+  '#f7ead0',
+  '#eadaba',
+  '#d7bd96',
+  '#a07e56',
+  '#825c43',
+  '#604134',
+  '#3a312a',
+  '#292420',
+];
+
+/** A face lit from one side, against a wall of the same tone or a bright window. */
+function portrait(skin: string, background: string): ClipSource {
+  const canvas = new OffscreenCanvas(64, 64);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = skin;
+  ctx.fillRect(16, 16, 32, 32);
+  ctx.fillStyle = 'rgb(0 0 0 / .15)';
+  ctx.fillRect(32, 16, 16, 32);
+  return { width: 64, height: 64, isPhoto: false, duration: 8, moment: 4, frameAt: () => canvas };
+}
+
+/** Every skin tone, lit and shaded, at rest and at the height of the drop. */
+export function skinThroughTheDrop(keepTasteful: boolean) {
+  const { paint, colorAt } = setUp(64, 64);
+  const full = { shake: 0, pump: 0, flash: 1, rgb: 1, keepTasteful };
+  return SKIN.flatMap((skin) =>
+    [skin, '#fff'].map((background) => {
+      const clips = [portrait(skin, background)];
+      const at = (impact: typeof full, time: number) => {
+        const edit = { ...twoShots('cut', 'snappy', impact) };
+        const frame = describeFrame({ ...edit, shots: [{ ...edit.shots[0], end: 8 }] }, SONG, time);
+        const pixels = paint(frame, clips);
+        return { lit: colorAt(pixels, 0.36, 0.5), shaded: colorAt(pixels, 0.64, 0.5) };
+      };
+      return { skin, background, rest: at(QUIET, 4), drop: at(full, 4) };
+    }),
+  );
 }

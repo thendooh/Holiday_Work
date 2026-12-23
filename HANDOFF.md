@@ -18,12 +18,16 @@ Newest first.
 
 - **A transition keeps one speed across the cut.** In `FEELS`, `power / out` must equal `brake / in`. A test enforces it.
 - **The flash scales a color, never adds white.** The first version washed out light skin, and the skin test caught it.
+- **Two permanent invariants** were added at the owner's request: real-life polish, and nothing leaves the device. See `PROJECT.md`.
+- **Effects are about half as strong as first built.** Shake is at most about 10 pixels at full size.
+- **The safe-zone guide uses cautious middle values** (220 top, 480 bottom, 140 right, 60 left). TikTok publishes no fixed numbers for ordinary posts, and other guides disagree.
 - **Flashes happen only on drops,** to avoid strobing.
 - **Pixel tests run on the development server** (port 4180), because they import source files directly.
 
 ### Known rough edges
 
 - **Frame rate is unproven on real hardware.** The build machine paints in software at about 12 fps. The preview lowers its sharpness by itself when a device is slow, but never raises it again until reload.
+- **The skin tests use flat colors,** not photographs. Real faces need checking in Milestone 3.
 - **Real footage is untested.** Everything so far uses drawn clips. Video decoding arrives in Milestone 3.
 - **`buildDemoEdit` is a stand-in** for the real auto-edit in Milestone 3.
 - **Reduced motion** calms the visualizer but not the edit, which only moves after pressing Play.

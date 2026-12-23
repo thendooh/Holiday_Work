@@ -10,6 +10,32 @@ It is for someone who is **new to editing and does not feel rhythm naturally**. 
 
 **It fails if** it needs a tutorial, if cuts land even slightly off the beat, if effects make real people look bad, or if anyone's footage leaves their device.
 
+## Invariants
+
+The owner set these on 23 December 2026. They are permanent. No feature, deadline or refactor may weaken them, and only the owner can change them.
+
+### 1. Real-life polish, never cartoonish
+
+Edits are made for TikTok from real phone footage. They must look clean, cinematic and modern.
+
+- **Restrained by default.** Shake, flash, zoom and mirrored edges are felt more than seen. The color split is off until chosen, and default edits never spin. The exact limits are in `impact.ts`, and `frame.test.ts` enforces them.
+- **The drawn demo clips are only stand-ins.** Tune every effect for real camera footage.
+- **Skin stays natural.** No effect may bleach, muddy, tint or flatten a face. `picture.spec.ts` checks all ten Monk Skin Tone shades, in light and shade, beside a dark or bright background, with "Keep it tasteful" on and off.
+- **TikTok first.** 9:16 at 1080 × 1920 is the default. The safe-zone guide lies over the preview as a separate element and is never painted into a frame, so it cannot be exported.
+
+### 2. Private, and provably so
+
+People add videos, photos and music from their own lives.
+
+- **Nothing leaves the device.** No backend, telemetry, CDN, remote font or external script.
+- **The browser enforces it.** Production builds carry a strict Content Security Policy (`vite.config.ts`) with `connect-src 'none'`.
+- **The code may not even try.** Lint rejects `fetch`, sockets, beacons and WebRTC in `src/`. This matters because a policy cannot block WebRTC in today's browsers.
+- **Tests prove it.** `privacy.spec.ts` records all traffic through the whole journey, and tries nine ways to reach a real outside server. Every new way to add, edit or export media must join that journey.
+- **Nothing lingers.** "Clear project" wipes everything in one click. Object URLs are revoked as soon as a clip is removed or replaced. Nothing is stored unless the person asks.
+- **Exports carry no history.** An exported file contains no location, device, date or file name from the originals.
+
+**What this cannot cover:** browser extensions, the device itself, and what TikTok does after a video is posted. Whoever hosts the app can see that a page was opened, but never what was made with it.
+
 ## The four steps
 
 1. **Pick the vibe.** Choose a song. PulseCut suggests the best 15 to 30 seconds.

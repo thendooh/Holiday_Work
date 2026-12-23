@@ -1,5 +1,5 @@
 /** Most of a mismatched clip we crop away before letting the mirrored edges fill in instead. */
-const MOST_ENLARGED = 2;
+const MOST_ENLARGED = 2.4;
 
 /**
  * How big a clip is drawn, in frame heights. It normally covers the frame. A tall clip in a wide

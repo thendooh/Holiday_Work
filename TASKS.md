@@ -29,6 +29,11 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [x] 2.7 Animated demo clips with a lifestyle feel
 - [x] 2.8 Demo edit plays in sync with the demo song
 - [ ] 2.8b Confirm 60 fps on a real computer and a real phone (the build machine has no graphics chip)
+- [x] 2.10 Restrained defaults, with limits enforced by tests
+- [x] 2.11 Skin protection across all ten Monk Skin Tone shades
+- [x] 2.12 TikTok safe-zone guide, never part of the picture
+- [x] 2.13 Content Security Policy, lint rule and zero-traffic tests
+- [x] 2.14 "Clear project" button
 - [ ] 2.9 **Design review:** which transitions feel right on real life, and what is too much?
 
 **Break:** [x] Nebula visualizer, replacing the bars and trails at the owner's request
@@ -41,6 +46,10 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [ ] 3.4 Pin math: the chosen moment lands within one frame of its beat, for any clip length
 - [ ] 3.5 Slow down into the moment, then whip out
 - [ ] 3.6 Video playback locked to the audio clock, with a drift test
+- [ ] 3.8 Clip library that owns every object URL: revoked on remove, replace and clear, with a test that counts them
+- [ ] 3.9 Real video and photo upload joins the privacy journey test
+- [ ] 3.10 Retune every effect on real phone footage, including faces in low light
+- [ ] 3.11 Auto-edit stays restrained: no spin or color split unless chosen
 - [ ] 3.7 **Design review:** is the first automatic edit something you would post?
 
 **Break:** [ ] Something playful
@@ -54,6 +63,8 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [ ] 4.5 Pin control: scrub, tap, done
 - [ ] 4.6 One-sentence hints
 - [ ] 4.7 Phone polish, keyboard and screen reader pass
+- [ ] 4.9 Safe-zone guide in the framing step, checked against TikTok's current app
+- [ ] 4.10 "Clear project" reachable from every step, and it removes clips and thumbnails
 - [ ] 4.8 **Design review:** hand your phone to a friend and say nothing
 
 **Break:** [ ] Something playful
@@ -66,4 +77,9 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [ ] 5.4 Installable and offline: manifest and service worker
 - [ ] 5.5 Speed and memory profiling on a mid-range phone
 - [ ] 5.6 Safari and Firefox pass
+- [ ] 5.8 Export joins the privacy journey test
+- [ ] 5.9 Test that an export made from a GPS-tagged photo and video contains no location, device, date or file name
+- [ ] 5.10 Test that the safe-zone guide never appears in an export
+- [ ] 5.11 The service worker keeps the same lockdown and caches only the app's own files
+- [ ] 5.12 Export at 1080 x 1920 by default
 - [ ] 5.7 **Final design review**

@@ -3,6 +3,7 @@ import { buildDemoEdit } from '../demo/demoEdit';
 import type { SongAnalysis } from '../engine/audio/types';
 import { Renderer } from '../engine/render/renderer';
 import { describeFrame, type Edit } from '../engine/timeline/frame';
+import { SHAPES, type Shape } from '../engine/timeline/shapes';
 import { FEELS, type MotionFeel } from '../engine/timeline/motionFeel';
 import {
   TRANSITION_KINDS,
@@ -19,6 +20,7 @@ const FRAMES_TO_JUDGE = 20;
 /** Shows the edit at a moment in the song, with the look chosen in the form. */
 export class EditView {
   readonly #renderer: Renderer;
+  readonly #guide: SVGElement;
   readonly #clips = createDemoClips();
   #song: SongAnalysis | null = null;
   #edit: Edit | null = null;
@@ -36,6 +38,7 @@ export class EditView {
     private readonly form: HTMLFormElement,
   ) {
     this.#renderer = new Renderer(canvas);
+    this.#guide = stage.querySelector<SVGElement>('[data-guide]')!;
     const { transition, feel } = this.#controls();
     transition.append(...TRANSITION_KINDS.map((kind) => new Option(TRANSITION_LABELS[kind], kind)));
     feel.append(...Object.entries(FEELS).map(([key, { label }]) => new Option(label, key)));
@@ -47,6 +50,15 @@ export class EditView {
   setSong(song: SongAnalysis): void {
     this.#song = song;
     this.#rebuild();
+  }
+
+  /** Forgets the song and frees the graphics memory. */
+  clear(): void {
+    this.#song = null;
+    this.#edit = null;
+    this.#renderer.forgetClips();
+    // Wipe the last picture too.
+    this.#renderer.render({ layers: [], flash: 0, rgb: 0 }, []);
   }
 
   draw(time: number, playing: boolean): void {
@@ -69,7 +81,9 @@ export class EditView {
   #rebuild(): void {
     if (!this.#song) return;
     const look = new FormData(this.form);
-    this.#aspect = Number(look.get('shape'));
+    const shape = SHAPES[look.get('shape') as Shape];
+    this.#aspect = shape.width / shape.height;
+    this.#guide.toggleAttribute('hidden', !look.has('guide') || shape !== SHAPES.tall);
     const amount = look.has('impact') ? 1 : 0;
     const edit = buildDemoEdit(this.#song, this.#clips, {
       shake: amount,
@@ -94,8 +108,10 @@ export class EditView {
     const { clientWidth, clientHeight } = this.stage;
     const height = Math.min(clientHeight, clientWidth / this.#aspect);
     const width = height * this.#aspect;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    for (const { style } of [canvas, this.#guide]) {
+      style.width = `${width}px`;
+      style.height = `${height}px`;
+    }
     const density = Math.min(
       devicePixelRatio || 1,
       2,

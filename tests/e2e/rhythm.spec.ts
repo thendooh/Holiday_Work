@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO_SONG } from '../../src/demo/demoSong';
 import { renderTrack } from '../../src/demo/synthTrack';
+import { toWav } from './wav';
 
 /** Everything the page logged as an error or threw. Any at all fails the test. */
 let problems: string[];
@@ -14,25 +15,6 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(problems).toEqual([]));
 
 const status = (page: Page) => page.getByRole('status');
-
-/** Wraps samples in a 16-bit WAV file, as any recorder would. */
-function toWav(samples: Float32Array, sampleRate: number): Buffer {
-  const wav = Buffer.alloc(44 + samples.length * 2);
-  wav.write('RIFF', 0);
-  wav.writeUInt32LE(36 + samples.length * 2, 4);
-  wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(sampleRate, 24);
-  wav.writeUInt32LE(sampleRate * 2, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write('data', 36);
-  wav.writeUInt32LE(samples.length * 2, 40);
-  samples.forEach((v, i) => wav.writeInt16LE(Math.round(v * 32767), 44 + i * 2));
-  return wav;
-}
 
 test('the demo song is analyzed, plays, and moves the picture', async ({ page }) => {
   await page.goto('/');
@@ -90,6 +72,19 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
     await page.getByLabel(name).check();
     await expect.poll(shape).toBeCloseTo(ratio, 1);
   }
+
+  // The guide marks where TikTok's buttons go. It sits above the picture and is never part of it.
+  const guide = page.locator('[data-guide]');
+  await expect(guide).toBeHidden();
+  await page.getByLabel('TikTok safe zone').check();
+  await expect(guide).toBeVisible();
+  const [over, under] = [await guide.boundingBox(), await picture.boundingBox()];
+  expect(over!.width).toBeCloseTo(under!.width, 0);
+  expect(over!.x).toBeCloseTo(under!.x, 0);
+  await page.getByLabel('Wide 16:9').check();
+  await expect(guide).toBeHidden(); // TikTok's layout only applies to tall videos.
+  await page.getByLabel('Tall 9:16').check();
+  await page.getByLabel('TikTok safe zone').uncheck();
 
   const paused = await look();
   await page.getByRole('button', { name: 'Play', exact: true }).click();

@@ -15,6 +15,13 @@ Start every session by reading `HANDOFF.md`, then the next open ticket in `TASKS
 
 On a new machine, run `npx playwright install chromium` once.
 
+## Invariants (never weaken these)
+
+The owner's two non-negotiables. Details are in `PROJECT.md`. If a task seems to need an exception, stop and ask the owner.
+
+1. **Real-life polish, never cartoonish.** Subtle defaults tuned for phone footage. Skin tones stay natural from light to deep. 9:16 first.
+2. **Nothing leaves the device.** No network calls, no loosening the Content Security Policy, no disabling the lint rule or `privacy.spec.ts`. New media features join the privacy journey test in the same commit.
+
 ## Rules
 
 - **Test first.** Write the test, watch it fail for the right reason, then make it pass.
@@ -23,7 +30,6 @@ On a new machine, run `npx playwright install chromium` once.
 - **Keep the engine pure.** No DOM, Web Audio, clocks or randomness in `src/engine/audio/*.ts` or `src/engine/timeline/`.
 - **Time is in seconds**, as `number`, and comes from the audio clock.
 - **Explain why, not what.** Any threshold gets a comment giving its reason.
-- **Private by design.** No network requests with user content, no analytics, no remote fonts.
 - **Small commits** that each pass `npm run verify`.
 
 ## Rhythm of work

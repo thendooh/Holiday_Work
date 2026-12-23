@@ -13,6 +13,32 @@ export default tseslint.config(
     },
   },
   {
+    // Uploaded media must never leave the device, so the app may not talk to a network at all. The
+    // browser's own policy (vite.config.ts) cannot block WebRTC, which makes this rule matter.
+    files: ['src/**/*.ts'],
+    rules: Object.fromEntries(
+      [
+        ['no-restricted-globals', (name) => name],
+        ['no-restricted-properties', (property) => ({ property })],
+      ].map(([rule, entry]) => [
+        rule,
+        [
+          'error',
+          ...[
+            'fetch',
+            'XMLHttpRequest',
+            'WebSocket',
+            'WebSocketStream',
+            'WebTransport',
+            'EventSource',
+            'RTCPeerConnection',
+            'sendBeacon',
+          ].map(entry),
+        ],
+      ]),
+    ),
+  },
+  {
     // The engine never reaches up into the UI.
     files: ['src/engine/**/*.ts'],
     rules: {

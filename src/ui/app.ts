@@ -36,8 +36,9 @@ export function startApp(): void {
   const songParts = document.querySelectorAll<HTMLElement>('[data-song-loaded]');
   const fileInputs = document.querySelectorAll<HTMLInputElement>('[data-file]');
 
+  const visualizerCanvas = find<HTMLCanvasElement>('visualizer');
   const player = new Player(() => (playButton.textContent = player.playing ? 'Pause' : 'Play'));
-  const visualizer = new Visualizer(find<HTMLCanvasElement>('visualizer'), player.analyser);
+  const visualizer = new Visualizer(visualizerCanvas, player.analyser);
   let editView: EditView | null = null;
   let showsEdit = false;
   let song: SongAnalysis | null = null;
@@ -70,6 +71,7 @@ export function startApp(): void {
       status.textContent = summarize(loaded);
       highlights.replaceChildren(...song.highlights.map(highlightButton));
       welcome.hidden = true;
+      visualizerCanvas.hidden = false;
       showParts(true);
       editView ??= createEditView();
       editView?.setSong(song);
@@ -119,6 +121,19 @@ export function startApp(): void {
       input.value = ''; // Lets the same file be chosen again.
     });
   }
+  find('clear').addEventListener('click', () => {
+    latest++; // A song still loading must not come back.
+    song = null;
+    player.unload();
+    editView?.clear();
+    highlights.replaceChildren();
+    seek.value = '0';
+    showParts(false);
+    welcome.hidden = false;
+    visualizerCanvas.hidden = true;
+    status.textContent = 'Project cleared. Nothing was kept on this device or anywhere else.';
+    demoButton.focus();
+  });
   demoButton.addEventListener('click', () => {
     void open('the demo song', () => loadDemoSong(player.context));
   });

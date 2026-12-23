@@ -12,16 +12,30 @@
   <body>
     <header class="top">
       <h1 class="wordmark">PulseCut</h1>
-      <label class="button quiet file" data-song-loaded>
-        Choose another song
-        <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
-      </label>
+      <div class="project-controls" data-song-loaded>
+        <label class="button quiet file">
+          Change song
+          <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
+        </label>
+        <button class="button quiet" type="button" data-clear>Clear project</button>
+      </div>
     </header>
 
     <main>
       <section class="stage" aria-label="Preview">
         <canvas data-visualizer aria-hidden="true"></canvas>
         <canvas class="edit" data-edit role="img" aria-label="Your edit" data-song-loaded></canvas>
+        <!--
+          Where TikTok's own buttons and text cover a 1080 x 1920 video. It lies over the picture
+          and is never painted into it, so it cannot be exported. TikTok publishes no fixed numbers
+          for ordinary posts and longer captions need more room, so these are cautious middle values.
+        -->
+        <svg class="guide-lines" data-guide viewBox="0 0 1080 1920" aria-hidden="true" hidden>
+          <path d="M60 220H940V1440H60Z" />
+          <text x="80" y="185">Tabs and search</text>
+          <text x="80" y="1505">Name, caption and sound</text>
+          <text x="1010" y="1090" text-anchor="middle">Icons</text>
+        </svg>
         <div class="welcome" data-welcome>
           <p class="invitation">Pick a song and watch PulseCut cut to its rhythm.</p>
           <div class="choices">
@@ -79,9 +93,10 @@
           </label>
           <fieldset class="shapes">
             <legend>Shape</legend>
-            <label><input type="radio" name="shape" value="0.5625" checked />Tall 9:16</label>
-            <label><input type="radio" name="shape" value="0.8" />Portrait 4:5</label>
-            <label><input type="radio" name="shape" value="1.7778" />Wide 16:9</label>
+            <label><input type="radio" name="shape" value="tall" checked />Tall 9:16</label>
+            <label><input type="radio" name="shape" value="portrait" />Portrait 4:5</label>
+            <label><input type="radio" name="shape" value="wide" />Wide 16:9</label>
+            <label><input type="checkbox" name="guide" />TikTok safe zone</label>
           </fieldset>
           <fieldset>
             <legend>Effects on the beat</legend>

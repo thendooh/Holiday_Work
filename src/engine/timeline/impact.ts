@@ -27,9 +27,13 @@ export interface Impact {
   rgb: number;
 }
 
-/** The most each effect may do with "Keep it tasteful" on. */
-const LIMIT = { shake: 0.011, twist: 0.007, pump: 0.035, flash: 0.36, rgb: 0.0035 };
-const WILD = 2.2;
+/**
+ * The most each effect may do with "Keep it tasteful" on. Tuned for real phone footage, where
+ * effects should be felt more than seen. For scale, 0.005 is about 10 pixels of a 1920-pixel frame.
+ */
+const LIMIT = { shake: 0.0045, twist: 0.0025, pump: 0.02, flash: 0.2, rgb: 0.0014 };
+/** Turning the guard off doubles everything. That is stronger, but still a film look. */
+const WILD = 2;
 
 /** Shake, zoom pump, flash and color split at one instant, all driven by the song. */
 export function impactAt(song: SongAnalysis, time: number, settings: ImpactSettings): Impact {
