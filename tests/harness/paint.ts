@@ -1,5 +1,5 @@
 /** Runs inside the browser: paints frames with the real renderer and reads the pixels back. */
-import type { ClipSource } from '../../src/engine/render/clipSource';
+import { pictureOf, type ClipSource } from '../../src/engine/render/clipSource';
 import { Renderer } from '../../src/engine/render/renderer';
 import { describeFrame, type Edit, type Frame, type Shot } from '../../src/engine/timeline/frame';
 import type { SongAnalysis } from '../../src/engine/audio/types';
@@ -25,6 +25,15 @@ const SONG: SongAnalysis = {
 const QUIET = { shake: 0, pump: 0, flash: 0, rgb: 0, keepTasteful: true };
 const WILD = { shake: 1, pump: 1, flash: 0, rgb: 1, keepTasteful: false };
 
+const PLAIN = {
+  id: '',
+  name: '',
+  isPhoto: false,
+  duration: 8,
+  moments: [4],
+  drift: { x: 0, y: 0 },
+};
+
 function still(width: number, height: number, colors: string[]): ClipSource {
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext('2d')!;
@@ -34,7 +43,7 @@ function still(width: number, height: number, colors: string[]): ClipSource {
     const [w, h] = colors.length === 1 ? [width, height] : [width / 2, height / 2];
     ctx.fillRect((i % 2) * w, Math.floor(i / 2) * h, w, h);
   });
-  return { width, height, isPhoto: false, duration: 8, moment: 4, frameAt: () => canvas };
+  return { ...PLAIN, width, height, frameAt: () => canvas };
 }
 
 function setUp(width: number, height: number) {
@@ -43,7 +52,7 @@ function setUp(width: number, height: number) {
   renderer.resize(width, height);
   const gl = canvas.getContext('webgl2')!;
   const paint = (frame: Frame, clips: ClipSource[]): Uint8Array => {
-    renderer.render(frame, clips);
+    renderer.render(frame, (layer) => pictureOf(clips[layer.clip], layer.sourceTime));
     const pixels = new Uint8Array(width * height * 4);
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     return pixels;
@@ -65,6 +74,7 @@ const twoShots = (kind: Shot['transition']['kind'], feel: MotionFeel, impact = Q
     speed: STEADY,
     transition: { kind, feel },
     isPhoto: false,
+    lands: null,
   })),
   impact,
 });
@@ -143,7 +153,7 @@ function portrait(skin: string, background: string): ClipSource {
   ctx.fillRect(16, 16, 32, 32);
   ctx.fillStyle = 'rgb(0 0 0 / .15)';
   ctx.fillRect(32, 16, 16, 32);
-  return { width: 64, height: 64, isPhoto: false, duration: 8, moment: 4, frameAt: () => canvas };
+  return { ...PLAIN, width: 64, height: 64, frameAt: () => canvas };
 }
 
 /** Every skin tone, lit and shaded, at rest and at the height of the drop. */

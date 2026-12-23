@@ -2,6 +2,47 @@
 
 Newest first.
 
+## Milestones 3, 4 and 5, a new design, and Afterglow (23 December 2026)
+
+**State:** built, all checks passing. The owner waived design reviews and asked for the work to be finished, then gave new direction: the visualizer is a separate task and needs far higher quality, and the editor's design language needed work. Both are done and **neither has been seen by the owner yet**.
+
+### What shipped
+
+- **Own clips:** videos and photos, any shape, with thumbnails, removal, undo and plain errors
+- **Magic auto-edit:** long holds when calm, a held breath before the drop, quick cuts after it. "Try another cut" gives a different one.
+- **Pin the moment:** scrub, pin, and it plays the landing
+- **Export:** 1080 x 1920 by default, 30 or 60 fps, progress, cancel, direct save
+- **Installable and offline**
+- **A new design language:** neutral grey, color only for the music, and the cut strip
+- **Afterglow** in `visualizer/`: `npm run dev:visualizer`
+
+### Decisions worth knowing
+
+- **Export builds frame by frame** and only falls back to live recording. The brief asked for live recording, but the finished file had cuts about 90 ms late. Details in `PROJECT.md`.
+- **Video players report their arrival too early.** `videoDecks.ts` trusts `requestVideoFrameCallback`, which names the picture really on screen.
+- **Real clips are judged from 6 to 18 tiny pictures,** so a very short burst of action can be missed. That is what pinning is for.
+- **The service worker may call `fetch`,** only for the app's own files. Lint covers everything else.
+- **The privacy journey uses ten seconds of song.** A full-length export with every effect took longer than three minutes on the build machine. `journey.spec.ts` still exports a full-length video.
+- **Export tests wait up to three minutes** because motion blur is slow without a graphics chip. That is patience, not a looser target.
+- **`rhythm.spec.ts` no longer checks visualizer scenes** because PulseCut has none. `afterglow.spec.ts` does it for Afterglow.
+
+### Measured
+
+- Playing video, with its speed changing: typically 11 to 23 ms from where it should be, and about 12 ms at the moment itself
+- Exported cuts against beats heard in the exported file: within 15 ms, at 30 fps
+
+### Known rough edges
+
+- **No real phone footage, faces, phone, Safari, Firefox, MP3, M4A or HEVC has been tried.** This is the biggest risk by far.
+- **Frame rate is unproven on a real graphics chip,** for both apps. Both lower their sharpness by themselves when slow.
+- **Exported sound is AAC where the browser can write it.** The test browser cannot, so AAC export is untested. It wrote H.264 with Opus.
+- **Undo keeps removed clips in memory** (not their links) until "Clear project".
+- **Auto-edit transitions follow camera movement** measured once per clip, at its liveliest moment.
+
+### Next task
+
+The owner's reaction to both apps, then ticket **3.10**: retune on real phone footage.
+
 ## Milestone 2: motion and transitions (23 December 2026)
 
 **State:** built, all checks passing. Waiting for the owner's design review (ticket 2.9).

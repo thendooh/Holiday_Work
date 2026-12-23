@@ -3,6 +3,7 @@
  * Every new way to add, edit or export media must join the journey below.
  */
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { DEMO_SONG } from '../../src/demo/demoSong';
@@ -30,31 +31,73 @@ test('nothing leaves the device from opening the app to clearing the project', a
   context,
   baseURL,
 }) => {
+  test.setTimeout(240_000); // Test machines have no graphics chip, so exporting is slow here.
   const seen = watchTraffic(context);
   const page = await context.newPage();
   await page.goto('/');
-  const track = renderTrack(DEMO_SONG);
+  // Ten seconds of song around the drop. Blur is slow without a graphics chip, and what this test
+  // guards does not depend on length. `journey.spec.ts` exports a full-length video.
+  const { samples, sampleRate } = renderTrack(DEMO_SONG);
+  const song = samples.slice(17 * sampleRate, 27 * sampleRate);
   await page.locator('[data-welcome] [data-file]').setInputFiles({
     name: `${PRIVATE_NAME}.wav`,
     mimeType: 'audio/wav',
-    buffer: toWav(track.samples, track.sampleRate),
+    buffer: toWav(song, sampleRate),
   });
   await expect(page.getByRole('status')).toContainText('beats a minute');
-  await page.getByLabel('Transition').selectOption('spin');
-  await page.getByLabel('Color split').check();
+  // Files that carry a place and a camera name, as phones write them.
+  await page.getByRole('button', { name: 'Moments', exact: true }).click();
+  await page.locator('[data-clips]').setInputFiles([
+    {
+      name: `${PRIVATE_NAME}.mp4`,
+      mimeType: 'video/mp4',
+      buffer: readFileSync('tests/media/counter.mp4'),
+    },
+    {
+      name: `${PRIVATE_NAME}.jpg`,
+      mimeType: 'image/jpeg',
+      buffer: readFileSync('tests/media/sideways.jpg'),
+    },
+  ]);
+  await expect(page.getByRole('status')).toHaveText('2 moments added.');
+  await page.getByRole('button', { name: /^Pin a moment/ }).click();
+  await page.getByLabel('Moment in clip').fill('2.5');
+  await page.getByRole('button', { name: 'Pin this moment' }).click();
+  await expect(page.getByRole('status')).toContainText('It lands on the beat');
+  await page.getByRole('button', { name: 'Magic sync', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Transition' }).selectOption('spin');
+  await page.getByRole('checkbox', { name: 'Color split' }).check();
   await page.getByLabel('Wide 16:9').check();
-  await page.getByLabel('Position in song').fill('22');
+  await page.getByLabel('Position in song').fill('5');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForTimeout(1200);
-  await page.getByRole('button', { name: 'Show visualizer' }).click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByText('Smaller').click();
+  await page.getByRole('button', { name: 'Export video' }).click();
+  await expect(page.getByRole('link', { name: 'Save video' })).toBeVisible({
+    timeout: 180_000,
+  });
+  const saving = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Save video' }).click();
+  const saved = readFileSync(await (await saving).path()).toString('latin1');
   await page.getByRole('button', { name: 'Clear project' }).click();
   await page.waitForTimeout(300);
+
+  // The finished video says nothing about where it came from.
+  expect(saved.length).toBeGreaterThan(50_000);
+  for (const secret of ['SecretCam', '12.3456', '98.7654', PRIVATE_NAME, 'Exif', 'counter']) {
+    expect(saved).not.toContain(secret);
+  }
+  // And the check works: the originals do say it.
+  expect(readFileSync('tests/media/counter.mp4').toString('latin1')).toContain('12.3456');
 
   expect(seen.length).toBeGreaterThan(3); // The recorder works: it saw the app load.
   for (const { url, method, body } of seen.filter((request) => !isLocalScheme(request.url))) {
     // Only the app's own files, only downloads, and never with anything attached.
     expect(new URL(url).origin).toBe(new URL(baseURL!).origin);
-    expect(new URL(url).pathname).toMatch(/^\/($|icon\.svg$|assets\/)/);
+    expect(new URL(url).pathname).toMatch(
+      /^\/($|index\.html$|sw\.js$|icon(-\d+)?\.(svg|png)$|manifest\.webmanifest$|assets\/)/,
+    );
     expect(new URL(url).search).toBe('');
     expect(method).toBe('GET');
     expect(body).toBeNull();
@@ -144,8 +187,15 @@ test('Clear project wipes the song and leaves nothing stored', async ({ page }) 
     keys: localStorage.length + sessionStorage.length,
     databases: (await indexedDB.databases()).length,
     cookies: document.cookie,
+    // The offline copy holds the app itself and nothing else.
+    strangers: (
+      await Promise.all((await caches.keys()).map(async (name) => (await caches.open(name)).keys()))
+    )
+      .flat()
+      .map(({ url }) => new URL(url).pathname)
+      .filter((path) => !/^\/(index\.html|icon.*|manifest\.webmanifest|assets\/.*)$/.test(path)),
   }));
-  expect(stored).toEqual({ keys: 0, databases: 0, cookies: '' });
+  expect(stored).toEqual({ keys: 0, databases: 0, cookies: '', strangers: [] });
 
   // Clearing while a song is still loading must also win.
   await page.getByRole('button', { name: 'Try the demo song' }).click();

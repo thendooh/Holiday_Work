@@ -1,11 +1,12 @@
-/** Compiles a full-screen shader and makes it current. Returns a lookup for its uniforms. */
+/** Compiles a shader, full-screen unless told otherwise, and makes it current. Returns a lookup for its uniforms. */
 export function useProgram(
   gl: WebGL2RenderingContext,
   fragment: string,
+  vertex = FULL_SCREEN,
 ): (name: string) => WebGLUniformLocation | null {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, FULL_SCREEN],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type)!;

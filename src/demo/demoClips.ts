@@ -482,17 +482,20 @@ const summitPhoto: Painter = (ctx, w, h) => {
   ctx.fill();
 };
 
-function animated(width: number, height: number, paint: Painter, isPhoto = false): ClipSource {
+function animated(name: string, width: number, height: number, paint: Painter): ClipSource {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
   return {
+    id: `sample-${name}`,
+    name,
     width,
     height,
-    isPhoto,
-    duration: isPhoto ? 0 : DURATION,
-    moment: isPhoto ? 0 : MOMENT,
+    isPhoto: false,
+    duration: DURATION,
+    moments: [MOMENT, MOMENT + 1.8, MOMENT - 1.8],
+    drift: { x: 0, y: 0 },
     frameAt(time) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       paint(ctx, width, height, time);
@@ -500,13 +503,19 @@ function animated(width: number, height: number, paint: Painter, isPhoto = false
     },
   };
 }
+const photo = (clip: ClipSource): ClipSource => ({
+  ...clip,
+  isPhoto: true,
+  duration: 0,
+  moments: [],
+});
 
 /** In viewing order: calm scenes and lively ones alternate. */
 export const createDemoClips = (): ClipSource[] => [
-  animated(1280, 720, balloonDawn),
-  animated(720, 1280, beachLeap),
-  animated(1280, 720, roadTrip),
-  animated(720, 1280, nightDrive),
-  animated(1280, 720, summitPhoto, true),
-  animated(720, 1280, sparklers),
+  animated('Balloons', 1280, 720, balloonDawn),
+  animated('Beach leap', 720, 1280, beachLeap),
+  animated('Road trip', 1280, 720, roadTrip),
+  animated('Night drive', 720, 1280, nightDrive),
+  photo(animated('Summit', 1280, 720, summitPhoto)),
+  animated('Sparklers', 720, 1280, sparklers),
 ];

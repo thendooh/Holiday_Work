@@ -1,6 +1,6 @@
 # Roadmap
 
-Each milestone ends with a passing `npm run verify`, a self-review, and a **design review with the owner** before the next one starts.
+Each milestone ends with a passing `npm run verify`, a self-review, and a **design review with the owner** before the next one starts. On 23 December 2026 the owner waived the reviews for Milestones 2 to 5 and asked for the work to be finished.
 
 ## Milestone 1: The rhythm engine
 
@@ -34,52 +34,64 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [x] 2.12 TikTok safe-zone guide, never part of the picture
 - [x] 2.13 Content Security Policy, lint rule and zero-traffic tests
 - [x] 2.14 "Clear project" button
-- [ ] 2.9 **Design review:** which transitions feel right on real life, and what is too much?
+- [x] 2.9 (waived by the owner) **Design review:** which transitions feel right on real life, and what is too much?
 
 **Break:** [x] Nebula visualizer, replacing the bars and trails at the owner's request
 
 ## Milestone 3: Magic auto-edit and Pin the moment
 
-- [ ] 3.1 Project model and store, with undo
-- [ ] 3.2 Auto-edit: long holds when calm, quick cuts on the drop
-- [ ] 3.3 Transitions chosen so motion carries from one clip to the next
-- [ ] 3.4 Pin math: the chosen moment lands within one frame of its beat, for any clip length
-- [ ] 3.5 Slow down into the moment, then whip out
-- [ ] 3.6 Video playback locked to the audio clock, with a drift test
-- [ ] 3.8 Clip library that owns every object URL: revoked on remove, replace and clear, with a test that counts them
-- [ ] 3.9 Real video and photo upload joins the privacy journey test
+- [x] 3.1 Project model and store, with undo
+- [x] 3.2 Auto-edit: long holds when calm, quick cuts on the drop
+- [x] 3.3 Transitions chosen so motion carries from one clip to the next
+- [x] 3.4 Pin math: the chosen moment lands within one frame of its beat, for any clip length
+- [x] 3.5 Slow down into the moment, then whip out
+- [x] 3.6 Video playback locked to the audio clock, with a drift test
+- [x] 3.8 Clip library that owns every object URL: revoked on remove, replace and clear, with a test that counts them
+- [x] 3.9 Real video and photo upload joins the privacy journey test
 - [ ] 3.10 Retune every effect on real phone footage, including faces in low light
-- [ ] 3.11 Auto-edit stays restrained: no spin or color split unless chosen
-- [ ] 3.7 **Design review:** is the first automatic edit something you would post?
+- [x] 3.11 Auto-edit stays restrained: no spin or color split unless chosen
+- [x] 3.7 (waived by the owner) **Design review:** is the first automatic edit something you would post?
 
-**Break:** [ ] Something playful
+**Break:** [x] Afterglow grew into its own product (below)
 
 ## Milestone 4: The four-step app
 
-- [ ] 4.1 The flow: vibe, moments, sync, export
-- [ ] 4.2 Clip and photo import, with thumbnails and clear errors
-- [ ] 4.3 Portrait and landscape together, in 9:16, 4:5 and 16:9
-- [ ] 4.4 Gentle 3D drift for photos
-- [ ] 4.5 Pin control: scrub, tap, done
-- [ ] 4.6 One-sentence hints
-- [ ] 4.7 Phone polish, keyboard and screen reader pass
-- [ ] 4.9 Safe-zone guide in the framing step, checked against TikTok's current app
-- [ ] 4.10 "Clear project" reachable from every step, and it removes clips and thumbnails
+- [x] 4.1 The flow: vibe, moments, sync, export
+- [x] 4.2 Clip and photo import, with thumbnails and clear errors
+- [x] 4.3 Portrait and landscape together, in 9:16, 4:5 and 16:9
+- [x] 4.4 Gentle 3D drift for photos
+- [x] 4.5 Pin control: scrub, tap, done
+- [x] 4.6 One-sentence hints
+- [x] 4.7 Phone polish, keyboard and screen reader pass
+- [x] 4.9 Safe-zone guide in the framing step, checked against TikTok's current app
+- [x] 4.10 "Clear project" reachable from every step, and it removes clips and thumbnails
 - [ ] 4.8 **Design review:** hand your phone to a friend and say nothing
 
-**Break:** [ ] Something playful
+**Break:** skipped, by the owner's wish to finish
 
 ## Milestone 5: Export and ship
 
-- [ ] 5.1 Decide: `MediaRecorder` alone, or WebCodecs first (see PROJECT.md)
-- [ ] 5.2 Export at 30 or 60 fps, MP4 where supported and WebM otherwise, with progress and cancel
-- [ ] 5.3 Test that the exported file's cuts land on the beat
-- [ ] 5.4 Installable and offline: manifest and service worker
+- [x] 5.1 Decided: WebCodecs first, `MediaRecorder` as the fallback (see PROJECT.md)
+- [x] 5.2 Export at 30 or 60 fps, MP4 where supported and WebM otherwise, with progress and cancel
+- [x] 5.3 Test that the exported file's cuts land on the beat
+- [x] 5.4 Installable and offline: manifest and service worker
 - [ ] 5.5 Speed and memory profiling on a mid-range phone
 - [ ] 5.6 Safari and Firefox pass
-- [ ] 5.8 Export joins the privacy journey test
-- [ ] 5.9 Test that an export made from a GPS-tagged photo and video contains no location, device, date or file name
-- [ ] 5.10 Test that the safe-zone guide never appears in an export
-- [ ] 5.11 The service worker keeps the same lockdown and caches only the app's own files
-- [ ] 5.12 Export at 1080 x 1920 by default
+- [x] 5.8 Export joins the privacy journey test
+- [x] 5.9 Test that an export made from a GPS-tagged photo and video contains no location, device, date or file name
+- [x] 5.10 Test that the safe-zone guide never appears in an export
+- [x] 5.11 The service worker keeps the same lockdown and caches only the app's own files
+- [x] 5.12 Export at 1080 x 1920 by default
 - [ ] 5.7 **Final design review**
+
+## Afterglow: the visualizer
+
+A separate product since 23 December 2026, by the owner's direction.
+
+- [x] A.1 Its own page, build and tests in `visualizer/`
+- [x] A.2 Volumetric nebula, lit from inside
+- [x] A.3 Waveform ribbons in 3D: silk, halo, knot, spiral
+- [x] A.4 High-dynamic-range light, glow and film response
+- [x] A.5 Scenes that melt into each other on the drop
+- [ ] A.6 Check speed on a real laptop and phone
+- [ ] A.7 **Design review with the owner**

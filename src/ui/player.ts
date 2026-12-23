@@ -1,17 +1,18 @@
 /** Plays one song. Its position comes from the audio hardware clock, never from a timer. */
 export class Player {
   readonly context = new AudioContext();
-  /** Tap for visuals that react to the live sound. */
-  readonly analyser = this.context.createAnalyser();
+  readonly #output: AudioNode;
   #audio: AudioBuffer | null = null;
   #source: AudioBufferSourceNode | null = null;
   #startedAt = 0;
   #position = 0;
 
-  constructor(private readonly onChange: () => void) {
-    this.analyser.fftSize = 2048;
-    this.analyser.smoothingTimeConstant = 0.72;
-    this.analyser.connect(this.context.destination);
+  /** `output` is what the song plays through. Leave it out to go straight to the speakers. */
+  constructor(
+    private readonly onChange: () => void,
+    connect?: (context: AudioContext) => AudioNode,
+  ) {
+    this.#output = connect?.(this.context) ?? this.context.destination;
   }
 
   get playing(): boolean {
@@ -47,7 +48,7 @@ export class Player {
     this.#position = from >= audio.duration - 0.05 ? 0 : Math.max(0, from);
     const source = this.context.createBufferSource();
     source.buffer = audio;
-    source.connect(this.analyser);
+    source.connect(this.#output);
     source.onended = () => {
       if (this.#source !== source) return;
       this.#stop();

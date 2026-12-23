@@ -16,6 +16,8 @@ export interface Shot {
   /** How this shot arrives. */
   transition: Transition;
   isPhoto: boolean;
+  /** The instant of footage this shot is built around, and when in the song it plays. */
+  lands: { at: number; source: number } | null;
 }
 
 export interface Edit {
@@ -26,6 +28,8 @@ export interface Edit {
 
 export interface Layer {
   clip: number;
+  /** Position of its shot in the edit. */
+  shot: number;
   sourceTime: number;
   /** The camera as the shutter opens and closes. The picture smears between the two. */
   from: Camera;
@@ -46,6 +50,10 @@ const SHUTTER = 1 / 36;
 /** Share of a cross-zoom, either side of the cut, spent dissolving. */
 const DISSOLVE = 0.4;
 
+/** Which instant of its footage a shot shows. Transitions may look a little past either end. */
+export const sourceTimeAt = (shot: Shot, time: number): number =>
+  Math.max(0, shot.sourceIn + footageUsed(shot.speed, time - shot.start, shot.end - shot.start));
+
 /** Works out one frame of the edit. Pure: the same time always gives the same frame. */
 export function describeFrame({ shots, impact }: Edit, song: SongAnalysis, time: number): Frame {
   if (!shots.length) return { layers: [], flash: 0, rgb: 0 };
@@ -55,14 +63,19 @@ export function describeFrame({ shots, impact }: Edit, song: SongAnalysis, time:
   const effects = impactAt(song, time, impact);
   const layerOf = (index: number, opacity: number): Layer => {
     const shot = shots[index];
-    const sourceTime = shot.isPhoto
-      ? 0
-      : shot.sourceIn + footageUsed(shot.speed, time - shot.start, shot.end - shot.start);
+    const sourceTime = shot.isPhoto ? 0 : sourceTimeAt(shot, time);
     // Keep the shutter on this shot's own side of the cut, so blur is as strong right at the cut.
     const isArriving = time < (shot.start + shot.end) / 2;
     const opens = isArriving ? time : time - SHUTTER;
     const aim = (at: number): Camera => combine(cameraOf(shots, index, at), effects.camera);
-    return { clip: shot.clip, sourceTime, from: aim(opens), to: aim(opens + SHUTTER), opacity };
+    return {
+      clip: shot.clip,
+      shot: index,
+      sourceTime,
+      from: aim(opens),
+      to: aim(opens + SHUTTER),
+      opacity,
+    };
   };
 
   const layers = [layerOf(current, 1)];

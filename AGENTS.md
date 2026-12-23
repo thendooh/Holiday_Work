@@ -1,17 +1,20 @@
 # Working on PulseCut
 
+This repository holds two products: **PulseCut**, the editor (`src/`), and **Afterglow**, the visualizer (`visualizer/`). Treat them as separate tasks.
+
 Start every session by reading `HANDOFF.md`, then the next open ticket in `TASKS.md`. Read `PROJECT.md` before changing how something works.
 
 ## Commands
 
-| Command            | What it does                                                                             |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `npm run dev`      | Run the app locally                                                                      |
-| `npm run test`     | Unit and accuracy tests                                                                  |
-| `npm run accuracy` | The same accuracy checks, with a table of results per song                               |
-| `npm run test:e2e` | Desktop and phone browser tests, against the production build                            |
-| `npm run verify`   | Everything: types, lint, tests, build, browser tests. **Must pass before every commit.** |
-| `npm run format`   | Tidy formatting                                                                          |
+| Command                  | What it does                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `npm run dev`            | Run the app locally                                                                      |
+| `npm run dev:visualizer` | Run Afterglow, the separate visualizer                                                   |
+| `npm run test`           | Unit and accuracy tests                                                                  |
+| `npm run accuracy`       | The same accuracy checks, with a table of results per song                               |
+| `npm run test:e2e`       | Desktop and phone browser tests, against the production build                            |
+| `npm run verify`         | Everything: types, lint, tests, build, browser tests. **Must pass before every commit.** |
+| `npm run format`         | Tidy formatting                                                                          |
 
 On a new machine, run `npx playwright install chromium` once.
 
@@ -38,7 +41,7 @@ The owner's two non-negotiables. Details are in `PROJECT.md`. If a task seems to
 2. **Self-review.** Take desktop and phone screenshots, use the feature as a beginner would, and list what is wrong before anyone else can. Fix it.
 3. **Design review with the owner.** Show the result, say what is rough, and ask for a reaction. **Do not start the next milestone until they answer.**
 4. Update `TASKS.md` and `HANDOFF.md`, and commit.
-5. **Take a break.** Between milestones, spend a little time on something playful in `src/breakroom/`. Keep it small, never let it block a milestone, and hold it to the same `verify`.
+5. **Take a break.** Between milestones, spend a little time on something playful. Keep it small, never let it block a milestone, and hold it to the same `verify`.
 
 ## Roles
 

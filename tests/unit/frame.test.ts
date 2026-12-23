@@ -35,6 +35,7 @@ const shot = (start: number, end: number, extra: Partial<Shot> = {}): Shot => ({
   speed: STEADY,
   transition: { kind: 'cut', feel: 'snappy' },
   isPhoto: false,
+  lands: null,
   ...extra,
 });
 const edit = (shots: Shot[]): Edit => ({ shots, impact: TASTEFUL });

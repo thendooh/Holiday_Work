@@ -18,6 +18,12 @@ export default defineConfig({
       port: PORT,
       reuseExistingServer: false,
     },
+    // Afterglow, the visualizer, is an app of its own.
+    {
+      command: `npm run build:visualizer && npm run preview -- --config visualizer/vite.config.ts --port ${PORT + 2} --strictPort`,
+      port: PORT + 2,
+      reuseExistingServer: false,
+    },
     // Pixel tests reach individual source files, which only the development server has.
     {
       command: `npm run dev -- --port ${PORT + 1} --strictPort --bypass-lock`,

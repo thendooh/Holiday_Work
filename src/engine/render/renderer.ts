@@ -1,6 +1,6 @@
 import type { Camera } from '../timeline/camera';
 import type { Frame, Layer } from '../timeline/frame';
-import type { ClipSource } from './clipSource';
+import type { Picture } from './clipSource';
 import { fitClip } from './fit';
 import { useProgram } from './program';
 import { FRAGMENT } from './shaders';
@@ -25,7 +25,7 @@ const MOST_SAMPLES = 40;
 export class Renderer {
   readonly #gl: WebGL2RenderingContext;
   #uniforms!: Uniforms;
-  #textures = new Map<ClipSource, WebGLTexture>();
+  #textures = new Map<object, WebGLTexture>();
   #lost = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -51,15 +51,26 @@ export class Renderer {
     this.canvas.height = height;
   }
 
-  render(frame: Frame, clips: readonly ClipSource[]): void {
+  render(frame: Frame, pictureFor: (layer: Layer) => Picture | undefined): void {
     if (this.#lost) return;
     const gl = this.#gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     for (const layer of frame.layers) {
-      const clip = clips[layer.clip];
-      if (clip) this.#paint(layer, clip, frame);
+      const picture = pictureFor(layer);
+      if (picture) this.#paint(layer, picture, frame);
     }
+  }
+
+  /** Waits until the picture is really there. Reading a pixel is the only way that always works. */
+  finish(): void {
+    const gl = this.#gl;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  }
+
+  /** Gives the graphics chip back. The renderer cannot be used after this. */
+  dispose(): void {
+    this.#gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   /** Frees graphics memory held for clips that are no longer in use. */
@@ -68,12 +79,12 @@ export class Renderer {
     this.#textures.clear();
   }
 
-  #paint(layer: Layer, clip: ClipSource, { flash, rgb }: Frame): void {
+  #paint(layer: Layer, clip: Picture, { flash, rgb }: Frame): void {
     const gl = this.#gl;
     const u = this.#uniforms;
     const { width, height } = this.canvas;
     const size = fitClip(clip, width / height);
-    this.#loadPicture(clip, layer.sourceTime);
+    this.#loadPicture(clip);
 
     gl.uniform2f(u.uPixels, width, height);
     gl.uniform2f(u.uSize, size.width, size.height);
@@ -91,21 +102,21 @@ export class Renderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  #loadPicture(clip: ClipSource, time: number): void {
+  #loadPicture({ key, image, isStill }: Picture): void {
     const gl = this.#gl;
-    let texture = this.#textures.get(clip);
+    let texture = this.#textures.get(key);
     if (texture) {
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      if (clip.isPhoto) return; // Already loaded, and it never changes.
+      if (isStill) return; // Already loaded, and it never changes.
     } else {
       texture = gl.createTexture();
-      this.#textures.set(clip, texture);
+      this.#textures.set(key, texture);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, clip.frameAt(time));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
   }
 

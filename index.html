@@ -3,9 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b1a2e" />
+    <meta name="theme-color" content="#242527" />
     <meta name="description" content="A private video editor that feels the music for you." />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>PulseCut</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -13,18 +15,34 @@
     <header class="top">
       <h1 class="wordmark">PulseCut</h1>
       <div class="project-controls" data-song-loaded>
-        <label class="button quiet file">
-          Change song
-          <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
-        </label>
+        <button class="button quiet" type="button" data-undo disabled>Undo</button>
+        <button class="button quiet" type="button" data-redo disabled>Redo</button>
         <button class="button quiet" type="button" data-clear>Clear project</button>
       </div>
     </header>
 
-    <main>
+    <main class="welcome" data-welcome>
+      <h2 class="invitation">Your clips, cut to the music.</h2>
+      <p class="lead">
+        Choose a song. PulseCut finds the beat and the drop, then cuts your videos and photos to it.
+      </p>
+      <div class="choices">
+        <label class="button file">
+          Choose a song
+          <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
+        </label>
+        <button class="button quiet" type="button" data-demo>Try the demo song</button>
+      </div>
+      <canvas class="overture" data-overture aria-hidden="true"></canvas>
+      <p class="small">
+        MP3, WAV or M4A. Everything stays on this device: nothing you add is ever uploaded.
+      </p>
+    </main>
+    <p class="status" role="status" data-status></p>
+
+    <main class="editor" data-song-loaded>
       <section class="stage" aria-label="Preview">
-        <canvas data-visualizer aria-hidden="true"></canvas>
-        <canvas class="edit" data-edit role="img" aria-label="Your edit" data-song-loaded></canvas>
+        <canvas class="edit" data-edit role="img" aria-label="Your edit"></canvas>
         <!--
           Where TikTok's own buttons and text cover a 1080 x 1920 video. It lies over the picture
           and is never painted into it, so it cannot be exported. TikTok publishes no fixed numbers
@@ -36,102 +54,189 @@
           <text x="80" y="1505">Name, caption and sound</text>
           <text x="1010" y="1090" text-anchor="middle">Icons</text>
         </svg>
-        <div class="welcome" data-welcome>
-          <p class="invitation">Pick a song and watch PulseCut cut to its rhythm.</p>
-          <div class="choices">
-            <label class="button file">
-              Choose a song
-              <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
-            </label>
-            <button class="button quiet" type="button" data-demo>Try the demo song</button>
-          </div>
-          <p class="small">MP3, WAV or M4A. It never leaves your device.</p>
-        </div>
       </section>
 
-      <div class="scene-controls" data-song-loaded>
-        <button class="button quiet" type="button" data-view>Show visualizer</button>
-        <button class="button quiet" type="button" data-scene hidden>Scene: Rose nebula</button>
-        <button class="button quiet" type="button" data-fullscreen>Full screen</button>
-      </div>
-
-      <p class="status" role="status" data-status></p>
-
-      <section class="rhythm" aria-label="The song's rhythm" data-song-loaded>
-        <canvas class="lane" data-lane aria-hidden="true"></canvas>
-        <div class="transport">
-          <button class="button play" type="button" data-play>Play</button>
+      <section class="cut" aria-label="Your cut">
+        <div class="strip">
+          <canvas data-strip aria-hidden="true"></canvas>
+          <div class="playhead" data-playhead></div>
           <input
-            class="seek"
             type="range"
             min="0"
             max="1"
-            step="0.01"
+            step="any"
             value="0"
             aria-label="Position in song"
             data-seek
           />
+        </div>
+        <div class="transport">
+          <button class="button play" type="button" data-play>Play</button>
           <span class="clock" data-clock>0:00</span>
+          <button class="button quiet" type="button" data-fullscreen>Full screen</button>
         </div>
       </section>
 
-      <section class="look" aria-labelledby="look-title" data-song-loaded>
-        <h2 id="look-title">Try a look</h2>
-        <p class="small">These are sample clips for now. Your own come next.</p>
-        <form class="look-controls" data-look>
-          <label class="field">
-            Transition
-            <select name="transition">
-              <option value="">A mix</option>
-            </select>
-          </label>
-          <label class="field">
-            Feel
-            <select name="feel">
-              <option value="">A mix</option>
-            </select>
-          </label>
-          <fieldset class="shapes">
-            <legend>Shape</legend>
-            <label><input type="radio" name="shape" value="tall" checked />Tall 9:16</label>
-            <label><input type="radio" name="shape" value="portrait" />Portrait 4:5</label>
-            <label><input type="radio" name="shape" value="wide" />Wide 16:9</label>
-            <label><input type="checkbox" name="guide" />TikTok safe zone</label>
-          </fieldset>
-          <fieldset>
-            <legend>Effects on the beat</legend>
-            <label><input type="checkbox" name="impact" checked />Shake, zoom and glow</label>
-            <label><input type="checkbox" name="rgb" />Color split</label>
-            <label><input type="checkbox" name="keepTasteful" checked />Keep it tasteful</label>
-          </fieldset>
-        </form>
-      </section>
+      <nav class="steps" aria-label="Steps">
+        <button type="button" data-step="song">Song</button>
+        <button type="button" data-step="moments">Moments</button>
+        <button type="button" data-step="magic">Magic sync</button>
+        <button type="button" data-step="export">Export</button>
+      </nav>
 
-      <section class="best-parts" data-song-loaded>
-        <h2>Best parts to edit to</h2>
-        <ul data-highlights></ul>
-      </section>
-      <section class="guide" data-song-loaded>
-        <h2>What the markers mean</h2>
-        <dl class="legend">
-          <div class="kick">
-            <dt>Heavy hit</dt>
-            <dd>A deep thump. The best place for a big cut.</dd>
+      <div class="panels">
+        <section data-panel="song" aria-labelledby="song-title">
+          <h2 id="song-title">Pick the best part</h2>
+          <ul class="parts" data-highlights></ul>
+          <label class="button quiet file">
+            Change song
+            <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-file />
+          </label>
+          <h3>What PulseCut hears</h3>
+          <canvas class="lane" data-lane aria-hidden="true"></canvas>
+          <dl class="legend">
+            <div class="kick">
+              <dt>Heavy hit</dt>
+              <dd>A deep thump. The best place for a big cut.</dd>
+            </div>
+            <div class="snare">
+              <dt>Snap</dt>
+              <dd>A sharp clap. Good for a quick transition.</dd>
+            </div>
+            <div class="pulse">
+              <dt>Steady beat</dt>
+              <dd>What you would tap your foot to.</dd>
+            </div>
+            <div class="drop">
+              <dt>Drop</dt>
+              <dd>Where the tension breaks and the song goes big.</dd>
+            </div>
+          </dl>
+          <button class="button next" type="button" data-go="moments">
+            Next: add your moments
+          </button>
+        </section>
+
+        <section data-panel="moments" aria-labelledby="moments-title" hidden>
+          <h2 id="moments-title">Add your moments</h2>
+          <p data-moments-note></p>
+          <label class="button file">
+            Add videos and photos
+            <input type="file" accept="video/*,image/*,.mov,.mp4,.webm,.heic" multiple data-clips />
+          </label>
+          <ul class="clips" data-clip-list></ul>
+          <button class="button next" type="button" data-go="magic">Next: magic sync</button>
+        </section>
+
+        <section data-panel="magic" aria-labelledby="magic-title" hidden>
+          <h2 id="magic-title">Magic sync</h2>
+          <p>Your clips are already cut to the beat. Not quite you? Ask for another cut.</p>
+          <button class="button" type="button" data-another>Try another cut</button>
+          <form class="look" data-look>
+            <fieldset>
+              <legend>Shape</legend>
+              <div class="segments">
+                <label><input type="radio" name="shape" value="tall" checked />Tall 9:16</label>
+                <label><input type="radio" name="shape" value="portrait" />Portrait 4:5</label>
+                <label><input type="radio" name="shape" value="wide" />Wide 16:9</label>
+              </div>
+            </fieldset>
+            <div
+              class="row"
+              data-hint="Dashed lines show where TikTok’s buttons will cover your video."
+            >
+              <label><input type="checkbox" name="guide" />TikTok safe zone</label>
+            </div>
+            <div class="row" data-hint="How one clip turns into the next.">
+              <label class="field">
+                Transition
+                <select name="transition">
+                  <option value="">Best for each cut</option>
+                </select>
+              </label>
+            </div>
+            <div
+              class="row"
+              data-hint="Snappy is quick, silky is smooth, punchy lands with a tiny bounce."
+            >
+              <label class="field">
+                Feel
+                <select name="feel">
+                  <option value="">Best for each cut</option>
+                </select>
+              </label>
+            </div>
+            <div
+              class="row"
+              data-hint="The picture nudges, breathes and glows softly with heavy hits."
+            >
+              <label><input type="checkbox" name="impact" checked />Shake, zoom and glow</label>
+            </div>
+            <div class="row" data-hint="A brief color fringe on claps, like an old lens.">
+              <label><input type="checkbox" name="rgb" />Color split</label>
+            </div>
+            <div class="row" data-hint="Keeps every effect subtle enough for real faces.">
+              <label><input type="checkbox" name="keepTasteful" checked />Keep it tasteful</label>
+            </div>
+          </form>
+          <button class="button next" type="button" data-go="export">Next: export</button>
+        </section>
+
+        <section data-panel="export" aria-labelledby="export-title" hidden>
+          <h2 id="export-title">Export your video</h2>
+          <form data-export-form>
+            <fieldset>
+              <legend>Smoothness</legend>
+              <div class="segments">
+                <label><input type="radio" name="fps" value="30" checked />30 a second</label>
+                <label><input type="radio" name="fps" value="60" />60 a second</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Size</legend>
+              <div class="segments">
+                <label><input type="radio" name="size" value="full" checked />Full size</label>
+                <label><input type="radio" name="size" value="small" />Smaller</label>
+              </div>
+            </fieldset>
+            <p class="small">
+              The video is made on this device, one picture at a time. It can take a few minutes.
+            </p>
+            <button class="button" type="submit" data-export>Export video</button>
+          </form>
+          <div class="exporting" data-exporting hidden>
+            <progress max="1" value="0" aria-label="Export progress" data-progress></progress>
+            <p>Keep this page open. <span data-progress-text></span></p>
+            <button class="button quiet" type="button" data-cancel>Cancel export</button>
           </div>
-          <div class="snare">
-            <dt>Snap</dt>
-            <dd>A sharp clap. Good for a quick transition.</dd>
+          <div class="exported" data-exported hidden>
+            <video controls playsinline data-result></video>
+            <p data-result-note></p>
+            <a class="button" data-download>Save video</a>
           </div>
-          <div class="pulse">
-            <dt>Steady beat</dt>
-            <dd>What you would tap your foot to.</dd>
-          </div>
-          <div class="drop">
-            <dt>Drop</dt>
-            <dd>Where the tension breaks and the song goes big.</dd>
-          </div>
-        </dl>
-      </section>
+        </section>
+      </div>
     </main>
+
+    <dialog class="pin" data-pin aria-labelledby="pin-title">
+      <h2 id="pin-title">Find the best split second</h2>
+      <p>The laugh, the jump, the splash. PulseCut lands it right on the beat.</p>
+      <canvas data-pin-view role="img" aria-label="The clip at this moment"></canvas>
+      <input type="range" min="0" step="0.01" aria-label="Moment in clip" data-pin-seek />
+      <div class="pin-steps">
+        <button class="button quiet" type="button" data-pin-back aria-label="Back a frame">
+          Back
+        </button>
+        <span class="clock" data-pin-clock></span>
+        <button class="button quiet" type="button" data-pin-forward aria-label="Forward a frame">
+          Forward
+        </button>
+      </div>
+      <div class="choices">
+        <button class="button" type="button" data-pin-save>Pin this moment</button>
+        <button class="button quiet" type="button" data-pin-clear>Let PulseCut choose</button>
+        <button class="button quiet" type="button" data-pin-close>Close</button>
+      </div>
+    </dialog>
   </body>
 </html>

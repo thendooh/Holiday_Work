@@ -27,15 +27,10 @@ test('the demo song is analyzed, plays, and moves the picture', async ({ page })
   const before = await seconds();
   await expect.poll(seconds).toBeGreaterThan(before + 0.5);
 
-  await page.getByRole('button', { name: 'Show visualizer' }).click();
   const picture = async () =>
-    (await page.locator('[data-visualizer]').screenshot()).toString('base64');
-  for (const scene of ['Rose nebula', 'Northern veil', 'Ember spiral']) {
-    const button = page.getByRole('button', { name: scene });
-    const first = await picture();
-    await expect.poll(async () => (await picture()) !== first).toBe(true);
-    await button.click();
-  }
+    (await page.getByRole('img', { name: 'Your edit' }).screenshot()).toString('base64');
+  const first = await picture();
+  await expect.poll(async () => (await picture()) !== first).toBe(true);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
@@ -50,14 +45,15 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
   // Paused a hair after the drop's cut, where every transition looks different.
   const drop = Number(await page.locator('[data-drop]').first().getAttribute('data-drop'));
   await page.getByLabel('Position in song').fill((drop + 0.05).toFixed(2));
+  await page.getByRole('button', { name: 'Magic sync', exact: true }).click();
   const looks = new Set<string>();
   for (const kind of ['Hard cut', 'Spin', 'Whip left', 'Zoom in']) {
-    await page.getByLabel('Transition').selectOption({ label: kind });
+    await page.getByRole('combobox', { name: 'Transition' }).selectOption({ label: kind });
     await expect.poll(async () => looks.has(await look())).toBe(false);
     looks.add(await look());
   }
   const snappy = await look();
-  await page.getByLabel('Feel').selectOption({ label: 'Silky flow' });
+  await page.getByRole('combobox', { name: 'Feel' }).selectOption({ label: 'Silky flow' });
   await expect.poll(look).not.toBe(snappy);
 
   const shape = async () => {
@@ -76,7 +72,7 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
   // The guide marks where TikTok's buttons go. It sits above the picture and is never part of it.
   const guide = page.locator('[data-guide]');
   await expect(guide).toBeHidden();
-  await page.getByLabel('TikTok safe zone').check();
+  await page.getByRole('checkbox', { name: 'TikTok safe zone' }).check();
   await expect(guide).toBeVisible();
   const [over, under] = [await guide.boundingBox(), await picture.boundingBox()];
   expect(over!.width).toBeCloseTo(under!.width, 0);
@@ -84,7 +80,7 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
   await page.getByLabel('Wide 16:9').check();
   await expect(guide).toBeHidden(); // TikTok's layout only applies to tall videos.
   await page.getByLabel('Tall 9:16').check();
-  await page.getByLabel('TikTok safe zone').uncheck();
+  await page.getByRole('checkbox', { name: 'TikTok safe zone' }).uncheck();
 
   const paused = await look();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -120,11 +116,13 @@ test('nothing spills off the side of the screen', async ({ page }) => {
   await page.getByRole('button', { name: 'Try the demo song' }).click();
   await expect(status(page)).toContainText('beats a minute');
   const { width, height } = page.viewportSize()!;
-  for (const size of [width, 340]) {
-    await page.setViewportSize({ width: size, height });
-    const spill = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(spill).toBe(0);
-  }
+  for (const step of ['Song', 'Moments', 'Magic sync', 'Export'])
+    for (const size of [width, 340]) {
+      await page.setViewportSize({ width: size, height });
+      await page.getByRole('button', { name: step, exact: true }).click();
+      const spill = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(spill).toBe(0);
+    }
 });
