@@ -1,0 +1,7 @@
+{
+  // The pure engine is compiled WITHOUT the DOM library, so touching `window`,
+  // `document` or Web Audio from DSP / timeline code is a compile error.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["src/engine/audio/*.ts", "src/engine/timeline/**/*.ts", "src/demo/*.ts"]
+}
