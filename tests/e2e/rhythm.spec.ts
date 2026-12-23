@@ -45,9 +45,10 @@ test('the demo song is analyzed, plays, and moves the picture', async ({ page })
   const before = await seconds();
   await expect.poll(seconds).toBeGreaterThan(before + 0.5);
 
-  const picture = () =>
-    page.locator('[data-visualizer]').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  for (const scene of ['Bars and caps', 'Slow tide', 'Kick bloom']) {
+  await page.getByRole('button', { name: 'Show visualizer' }).click();
+  const picture = async () =>
+    (await page.locator('[data-visualizer]').screenshot()).toString('base64');
+  for (const scene of ['Rose nebula', 'Northern veil', 'Ember spiral']) {
     const button = page.getByRole('button', { name: scene });
     const first = await picture();
     await expect.poll(async () => (await picture()) !== first).toBe(true);
@@ -55,6 +56,44 @@ test('the demo song is analyzed, plays, and moves the picture', async ({ page })
   }
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
+test('the demo edit plays, and transitions, feels and shapes can be changed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try the demo song' }).click();
+  await expect(status(page)).toContainText('one big drop');
+  const picture = page.getByRole('img', { name: 'Your edit' });
+  const look = async () => (await picture.screenshot()).toString('base64');
+
+  // Paused a hair after the drop's cut, where every transition looks different.
+  const drop = Number(await page.locator('[data-drop]').first().getAttribute('data-drop'));
+  await page.getByLabel('Position in song').fill((drop + 0.05).toFixed(2));
+  const looks = new Set<string>();
+  for (const kind of ['Hard cut', 'Spin', 'Whip left', 'Zoom in']) {
+    await page.getByLabel('Transition').selectOption({ label: kind });
+    await expect.poll(async () => looks.has(await look())).toBe(false);
+    looks.add(await look());
+  }
+  const snappy = await look();
+  await page.getByLabel('Feel').selectOption({ label: 'Silky flow' });
+  await expect.poll(look).not.toBe(snappy);
+
+  const shape = async () => {
+    const box = (await picture.boundingBox())!;
+    return box.width / box.height;
+  };
+  for (const [name, ratio] of [
+    ['Wide 16:9', 16 / 9],
+    ['Portrait 4:5', 4 / 5],
+    ['Tall 9:16', 9 / 16],
+  ] as const) {
+    await page.getByLabel(name).check();
+    await expect.poll(shape).toBeCloseTo(ratio, 1);
+  }
+
+  const paused = await look();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(look).not.toBe(paused);
 });
 
 test('an uploaded 44.1 kHz file gets frame-accurate timing through the whole browser path', async ({

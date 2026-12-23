@@ -19,10 +19,11 @@
     </header>
 
     <main>
-      <section class="stage" aria-label="Music visualizer">
+      <section class="stage" aria-label="Preview">
         <canvas data-visualizer aria-hidden="true"></canvas>
+        <canvas class="edit" data-edit role="img" aria-label="Your edit" data-song-loaded></canvas>
         <div class="welcome" data-welcome>
-          <p class="invitation">Pick a song and watch PulseCut find its rhythm.</p>
+          <p class="invitation">Pick a song and watch PulseCut cut to its rhythm.</p>
           <div class="choices">
             <label class="button file">
               Choose a song
@@ -32,11 +33,13 @@
           </div>
           <p class="small">MP3, WAV or M4A. It never leaves your device.</p>
         </div>
-        <div class="scene-controls" data-song-loaded>
-          <button class="button quiet" type="button" data-scene>Scene: Bars and caps</button>
-          <button class="button quiet" type="button" data-fullscreen>Full screen</button>
-        </div>
       </section>
+
+      <div class="scene-controls" data-song-loaded>
+        <button class="button quiet" type="button" data-view>Show visualizer</button>
+        <button class="button quiet" type="button" data-scene hidden>Scene: Rose nebula</button>
+        <button class="button quiet" type="button" data-fullscreen>Full screen</button>
+      </div>
 
       <p class="status" role="status" data-status></p>
 
@@ -56,6 +59,45 @@
           />
           <span class="clock" data-clock>0:00</span>
         </div>
+      </section>
+
+      <section class="look" aria-labelledby="look-title" data-song-loaded>
+        <h2 id="look-title">Try a look</h2>
+        <p class="small">These are sample clips for now. Your own come next.</p>
+        <form class="look-controls" data-look>
+          <label class="field">
+            Transition
+            <select name="transition">
+              <option value="">A mix</option>
+            </select>
+          </label>
+          <label class="field">
+            Feel
+            <select name="feel">
+              <option value="">A mix</option>
+            </select>
+          </label>
+          <fieldset class="shapes">
+            <legend>Shape</legend>
+            <label><input type="radio" name="shape" value="0.5625" checked />Tall 9:16</label>
+            <label><input type="radio" name="shape" value="0.8" />Portrait 4:5</label>
+            <label><input type="radio" name="shape" value="1.7778" />Wide 16:9</label>
+          </fieldset>
+          <fieldset>
+            <legend>Effects on the beat</legend>
+            <label><input type="checkbox" name="impact" checked />Shake, zoom and glow</label>
+            <label><input type="checkbox" name="rgb" />Color split</label>
+            <label><input type="checkbox" name="keepTasteful" checked />Keep it tasteful</label>
+          </fieldset>
+        </form>
+      </section>
+
+      <section class="best-parts" data-song-loaded>
+        <h2>Best parts to edit to</h2>
+        <ul data-highlights></ul>
+      </section>
+      <section class="guide" data-song-loaded>
+        <h2>What the markers mean</h2>
         <dl class="legend">
           <div class="kick">
             <dt>Heavy hit</dt>
@@ -74,11 +116,6 @@
             <dd>Where the tension breaks and the song goes big.</dd>
           </div>
         </dl>
-      </section>
-
-      <section class="best-parts" data-song-loaded>
-        <h2>Best parts to edit to</h2>
-        <ul data-highlights></ul>
       </section>
     </main>
   </body>

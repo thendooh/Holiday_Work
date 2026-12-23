@@ -2,9 +2,40 @@
 
 Newest first.
 
+## Milestone 2: motion and transitions (23 December 2026)
+
+**State:** built, all checks passing. Waiting for the owner's design review (ticket 2.9).
+
+### What shipped
+
+- `describeFrame(edit, song, time)` turns any moment into a plain description of the picture, and `Renderer` paints it with WebGL 2. Preview and export will share both.
+- Nine transitions, three feels, speed curves, beat effects with a "Keep it tasteful" cap
+- Mirrored edges that melt into soft color, so mismatched shapes never show black bars
+- Six animated sample clips and a rule-based edit that cuts them to **any** song, with a "Try a look" panel
+- Break project: a nebula visualizer. The owner asked for space clouds, and no bars or ghost trails.
+
+### Decisions worth knowing
+
+- **A transition keeps one speed across the cut.** In `FEELS`, `power / out` must equal `brake / in`. A test enforces it.
+- **The flash scales a color, never adds white.** The first version washed out light skin, and the skin test caught it.
+- **Flashes happen only on drops,** to avoid strobing.
+- **Pixel tests run on the development server** (port 4180), because they import source files directly.
+
+### Known rough edges
+
+- **Frame rate is unproven on real hardware.** The build machine paints in software at about 12 fps. The preview lowers its sharpness by itself when a device is slow, but never raises it again until reload.
+- **Real footage is untested.** Everything so far uses drawn clips. Video decoding arrives in Milestone 3.
+- **`buildDemoEdit` is a stand-in** for the real auto-edit in Milestone 3.
+- **Reduced motion** calms the visualizer but not the edit, which only moves after pressing Play.
+- Safari, Firefox and real phones are still untested.
+
+### Next task
+
+The owner's reaction to the transitions, then ticket **3.1**.
+
 ## Milestone 1: the rhythm engine (23 December 2026)
 
-**State:** built, all checks passing. Waiting for the owner's design review (ticket 1.11).
+**State:** done. The owner's review: "it's good". They asked for nebula visuals in place of bars and trails, and gave no notes on particular songs.
 
 ### What shipped
 

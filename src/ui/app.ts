@@ -3,6 +3,7 @@ import { loadDemoSong } from '../demo/loadDemoSong';
 import { loadSong, UnreadableAudioError, type LoadedSong } from '../engine/audio/browser/loadSong';
 import type { Highlight, SongAnalysis } from '../engine/audio/types';
 import { feelAt, type Feel } from '../engine/timeline/beatClock';
+import { EditView } from './editView';
 import { Player } from './player';
 import { drawRhythmLane } from './rhythmLane';
 
@@ -27,6 +28,9 @@ export function startApp(): void {
   const seek = find<HTMLInputElement>('seek');
   const clock = find('clock');
   const highlights = find('highlights');
+  const viewButton = find<HTMLButtonElement>('view');
+  const editCanvas = find<HTMLCanvasElement>('edit');
+  const lookForm = find<HTMLFormElement>('look');
   const sceneButton = find<HTMLButtonElement>('scene');
   const stage = document.querySelector<HTMLElement>('.stage')!;
   const songParts = document.querySelectorAll<HTMLElement>('[data-song-loaded]');
@@ -34,6 +38,8 @@ export function startApp(): void {
 
   const player = new Player(() => (playButton.textContent = player.playing ? 'Pause' : 'Play'));
   const visualizer = new Visualizer(find<HTMLCanvasElement>('visualizer'), player.analyser);
+  let editView: EditView | null = null;
+  let showsEdit = false;
   let song: SongAnalysis | null = null;
   let stopAt = Infinity;
   /** Counts requests, so a slow song cannot replace one chosen after it. */
@@ -42,6 +48,14 @@ export function startApp(): void {
   const showParts = (visible: boolean): void =>
     songParts.forEach((part) => (part.hidden = !visible));
   showParts(false);
+
+  const showEdit = (wanted: boolean): void => {
+    showsEdit = wanted && editView !== null;
+    editCanvas.hidden = !showsEdit;
+    sceneButton.hidden = showsEdit;
+    viewButton.hidden = editView === null;
+    viewButton.textContent = showsEdit ? 'Show visualizer' : 'Show edit';
+  };
 
   async function open(label: string, load: () => Promise<LoadedSong>): Promise<void> {
     const request = ++latest;
@@ -57,12 +71,26 @@ export function startApp(): void {
       highlights.replaceChildren(...song.highlights.map(highlightButton));
       welcome.hidden = true;
       showParts(true);
+      editView ??= createEditView();
+      editView?.setSong(song);
+      showEdit(true);
     } catch (error) {
       if (request !== latest) return;
       status.textContent =
         error instanceof UnreadableAudioError
           ? 'This browser can’t read that file. Try an MP3, WAV or M4A.'
           : 'Something went wrong while listening to that song. Try it again, or try another one.';
+    }
+  }
+
+  function createEditView(): EditView | null {
+    try {
+      return new EditView(editCanvas, stage, lookForm);
+    } catch {
+      // Without WebGL 2 the rhythm tools and the visualizer still work.
+      status.textContent += ' This browser can’t show the edit preview, so here is the visualizer.';
+      lookForm.parentElement!.remove();
+      return null;
     }
   }
 
@@ -103,6 +131,7 @@ export function startApp(): void {
     stopAt = Infinity;
     player.seek(Number(seek.value));
   });
+  viewButton.addEventListener('click', () => showEdit(!showsEdit));
   sceneButton.addEventListener('click', () => {
     visualizer.nextScene();
     sceneButton.textContent = `Scene: ${visualizer.sceneName}`;
@@ -122,7 +151,8 @@ export function startApp(): void {
       stopAt = Infinity;
     }
     if (song) {
-      visualizer.draw(player.playing && !calm.matches ? feelAt(song, time) : STILL);
+      if (showsEdit) editView?.draw(time, player.playing);
+      else visualizer.draw(player.playing && !calm.matches ? feelAt(song, time) : STILL);
       drawRhythmLane(lane, song, time);
       seek.value = String(time);
       seek.setAttribute('aria-valuetext', formatTime(time));

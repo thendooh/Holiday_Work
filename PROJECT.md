@@ -30,7 +30,7 @@ Data flows one way: song and clips → analysis → timeline → frames → scre
   - `analyzeSong.ts` runs them in order
   - `browser/` is the only part that touches Web Audio and workers
 - `src/engine/timeline/`: decides what happens when. Pure. Today: `beatClock.ts`, the feel of the music at any instant. Later: auto-edit, pin math, project state.
-- `src/engine/render/`: draws it. Arrives in Milestone 2.
+- `src/engine/render/`: draws it. `renderer.ts` is the only file that touches the graphics chip for edits.
 - `src/ui/`: the app around the engine.
 - `src/demo/`: a small synth. It is both the demo soundtrack and the ground truth for tests.
 - `src/breakroom/`: side projects made during breaks. Nothing outside may depend on them except the page that shows them.

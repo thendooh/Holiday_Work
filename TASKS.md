@@ -14,23 +14,24 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [x] 1.8 Accuracy suite: 11 hard cases and 36 random songs
 - [x] 1.9 Browser decoding and background analysis
 - [x] 1.10 Rhythm view: see the beats scroll by while the song plays
-- [ ] 1.11 **Design review:** try three or more songs you love. Do the markers match what you hear?
+- [x] 1.11 **Design review:** try three or more songs you love. Do the markers match what you hear? (owner: \"it's good\")
 
 **Break:** [x] Media-player visualizer with three scenes
 
 ## Milestone 2: Motion and transitions
 
-- [ ] 2.1 Renderer where a frame depends only on (project, time)
-- [ ] 2.2 Mirror tile with feathered edges. Test: no empty pixel at any zoom, pan, spin or shake
-- [ ] 2.3 Motion feels: Snappy, Silky flow, Punchy bounce
-- [ ] 2.4 Transitions: hard cut, whip zoom, whip pan, spin, cross-zoom, with directional blur
-- [ ] 2.5 Speed curves that keep clip time continuous and never run backwards
-- [ ] 2.6 Impact effects: shake, warm flash, zoom pump, RGB pop, all under one "Keep it tasteful" limit
-- [ ] 2.7 Animated demo clips with a lifestyle feel
-- [ ] 2.8 Demo edit plays in sync with the demo song at 60 fps
+- [x] 2.1 Renderer where a frame depends only on (project, time)
+- [x] 2.2 Mirror tile with feathered edges. Test: no empty pixel at any zoom, pan, spin or shake
+- [x] 2.3 Motion feels: Snappy, Silky flow, Punchy bounce
+- [x] 2.4 Transitions: hard cut, whip zoom, whip pan, spin, cross-zoom, with directional blur
+- [x] 2.5 Speed curves that keep clip time continuous and never run backwards
+- [x] 2.6 Impact effects: shake, warm flash, zoom pump, RGB pop, all under one "Keep it tasteful" limit
+- [x] 2.7 Animated demo clips with a lifestyle feel
+- [x] 2.8 Demo edit plays in sync with the demo song
+- [ ] 2.8b Confirm 60 fps on a real computer and a real phone (the build machine has no graphics chip)
 - [ ] 2.9 **Design review:** which transitions feel right on real life, and what is too much?
 
-**Break:** [ ] Something playful
+**Break:** [x] Nebula visualizer, replacing the bars and trails at the owner's request
 
 ## Milestone 3: Magic auto-edit and Pin the moment
 
