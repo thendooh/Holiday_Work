@@ -149,7 +149,8 @@ function isSharpestEdge(bass: number[], beat: number): boolean {
 
 /** Walks back from the drop, bar by bar, for as long as the bass stays held back. */
 function findBuildUp(bass: number[], drop: number): number {
-  const heldBack = (meanBetween(bass, drop, drop + AFTER) + meanBetween(bass, drop - 4, drop)) / 2;
+  const quiet = meanBetween(bass, drop - 4, drop);
+  const heldBack = quiet + 0.25 * (meanBetween(bass, drop, drop + AFTER) - quiet);
   let start = Math.max(0, drop - 4);
   while (
     start - BAR >= 0 &&

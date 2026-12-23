@@ -71,6 +71,11 @@ describe('song analysis', () => {
     expect(Math.abs(later.drops[0].time - demoAnalysis.drops[0].time - shift)).toBeLessThan(0.02);
   });
 
+  it('starts the build-up where the drums drop away, not back in the groove before it', () => {
+    const buildUpAt = demo.truth.downbeats[8];
+    expect(Math.abs(demoAnalysis.drops[0].buildUpStart - buildUpAt)).toBeLessThan(0.05);
+  });
+
   it('does not invent a drop in a groove that never changes', () => {
     const loop = renderTrack({
       bpm: 120,

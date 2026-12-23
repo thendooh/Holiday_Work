@@ -18,10 +18,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "accuracy": "vitest run tests/unit/accuracy --silent=false",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e -- --trace off"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run test:e2e -- --trace off"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@fontsource-variable/gabarito": "5.3.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",

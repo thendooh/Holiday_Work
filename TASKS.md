@@ -1,0 +1,68 @@
+# Roadmap
+
+Each milestone ends with a passing `npm run verify`, a self-review, and a **design review with the owner** before the next one starts.
+
+## Milestone 1: The rhythm engine
+
+- [x] 1.1 Project scaffold, strict types, lint, `verify`
+- [x] 1.2 Synth that renders songs with exactly known timing
+- [x] 1.3 Spectral features
+- [x] 1.4 Tempo and beat tracking, including loose drummers
+- [x] 1.5 Kick, snare and pulse labels
+- [x] 1.6 Build-ups, drops and bar lines
+- [x] 1.7 Best-parts finder
+- [x] 1.8 Accuracy suite: 11 hard cases and 36 random songs
+- [x] 1.9 Browser decoding and background analysis
+- [x] 1.10 Rhythm view: see the beats scroll by while the song plays
+- [ ] 1.11 **Design review:** try three or more songs you love. Do the markers match what you hear?
+
+**Break:** [x] Media-player visualizer with three scenes
+
+## Milestone 2: Motion and transitions
+
+- [ ] 2.1 Renderer where a frame depends only on (project, time)
+- [ ] 2.2 Mirror tile with feathered edges. Test: no empty pixel at any zoom, pan, spin or shake
+- [ ] 2.3 Motion feels: Snappy, Silky flow, Punchy bounce
+- [ ] 2.4 Transitions: hard cut, whip zoom, whip pan, spin, cross-zoom, with directional blur
+- [ ] 2.5 Speed curves that keep clip time continuous and never run backwards
+- [ ] 2.6 Impact effects: shake, warm flash, zoom pump, RGB pop, all under one "Keep it tasteful" limit
+- [ ] 2.7 Animated demo clips with a lifestyle feel
+- [ ] 2.8 Demo edit plays in sync with the demo song at 60 fps
+- [ ] 2.9 **Design review:** which transitions feel right on real life, and what is too much?
+
+**Break:** [ ] Something playful
+
+## Milestone 3: Magic auto-edit and Pin the moment
+
+- [ ] 3.1 Project model and store, with undo
+- [ ] 3.2 Auto-edit: long holds when calm, quick cuts on the drop
+- [ ] 3.3 Transitions chosen so motion carries from one clip to the next
+- [ ] 3.4 Pin math: the chosen moment lands within one frame of its beat, for any clip length
+- [ ] 3.5 Slow down into the moment, then whip out
+- [ ] 3.6 Video playback locked to the audio clock, with a drift test
+- [ ] 3.7 **Design review:** is the first automatic edit something you would post?
+
+**Break:** [ ] Something playful
+
+## Milestone 4: The four-step app
+
+- [ ] 4.1 The flow: vibe, moments, sync, export
+- [ ] 4.2 Clip and photo import, with thumbnails and clear errors
+- [ ] 4.3 Portrait and landscape together, in 9:16, 4:5 and 16:9
+- [ ] 4.4 Gentle 3D drift for photos
+- [ ] 4.5 Pin control: scrub, tap, done
+- [ ] 4.6 One-sentence hints
+- [ ] 4.7 Phone polish, keyboard and screen reader pass
+- [ ] 4.8 **Design review:** hand your phone to a friend and say nothing
+
+**Break:** [ ] Something playful
+
+## Milestone 5: Export and ship
+
+- [ ] 5.1 Decide: `MediaRecorder` alone, or WebCodecs first (see PROJECT.md)
+- [ ] 5.2 Export at 30 or 60 fps, MP4 where supported and WebM otherwise, with progress and cancel
+- [ ] 5.3 Test that the exported file's cuts land on the beat
+- [ ] 5.4 Installable and offline: manifest and service worker
+- [ ] 5.5 Speed and memory profiling on a mid-range phone
+- [ ] 5.6 Safari and Firefox pass
+- [ ] 5.7 **Final design review**

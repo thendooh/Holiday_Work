@@ -25,9 +25,9 @@ export function findHighlights(beats: Beat[], drops: Drop[], duration: number): 
   }
   candidates.sort((a, b) => b.score - a.score);
 
-  // Prefer separate parts of the song; let short songs reuse up to half a window for more choice.
+  // Prefer separate parts of the song; let short songs overlap them for more choice.
   const chosen: Highlight[] = [];
-  for (const allowedOverlap of [0, 0.5]) {
+  for (const allowedOverlap of [0, 0.5, 0.75]) {
     for (const candidate of candidates) {
       if (chosen.length === MAX_HIGHLIGHTS) return chosen;
       if (chosen.every((other) => overlap(candidate, other) <= allowedOverlap)) {
