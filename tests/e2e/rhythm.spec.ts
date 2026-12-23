@@ -119,8 +119,12 @@ test('nothing spills off the side of the screen', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Try the demo song' }).click();
   await expect(status(page)).toContainText('beats a minute');
-  const spill = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(spill).toBe(0);
+  const { width, height } = page.viewportSize()!;
+  for (const size of [width, 340]) {
+    await page.setViewportSize({ width: size, height });
+    const spill = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(spill).toBe(0);
+  }
 });
