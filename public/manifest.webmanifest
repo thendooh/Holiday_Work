@@ -1,12 +1,12 @@
 {
   "name": "PulseCut",
   "short_name": "PulseCut",
-  "description": "A private video editor that feels the music for you.",
+  "description": "A private video editor that cuts your clips to the music.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#242527",
-  "theme_color": "#242527",
+  "background_color": "#1c1d1e",
+  "theme_color": "#1c1d1e",
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },

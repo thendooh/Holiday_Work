@@ -170,9 +170,15 @@ test('opens without a connection', async ({ page, context }) => {
   await context.setOffline(true);
   const film = page.waitForResponse((response) => response.url().endsWith('.webm'));
   await page.reload();
-  const headers = (await film).headers();
-  expect((await film).status()).toBe(206);
-  expect(headers['content-range']).toMatch(/^bytes 0-\d+\/\d+$/);
+  // Browsers may ask for the end of a film before its start, so check whichever piece was wanted.
+  const piece = await film;
+  expect(piece.status()).toBe(206);
+  const wanted = /^bytes=(\d+)-/.exec((await piece.request().allHeaders()).range ?? '')?.[1];
+  const headers = piece.headers();
+  const [start, end, size] = (headers['content-range'].match(/\d+/g) ?? []).map(Number);
+  expect(start).toBe(Number(wanted));
+  expect(end).toBeLessThan(size);
+  expect(Number(headers['content-length'])).toBe(end - start + 1);
   await expect
     .poll(() => page.locator('[data-film]').evaluate((v) => (v as HTMLVideoElement).readyState))
     .toBeGreaterThan(1);
