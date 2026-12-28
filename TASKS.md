@@ -93,5 +93,7 @@ A separate product since 23 December 2026, by the owner's direction.
 - [x] A.3 Waveform ribbons in 3D: silk, halo, knot, spiral
 - [x] A.4 High-dynamic-range light, glow and film response
 - [x] A.5 Scenes that melt into each other on the drop
+- [x] A.8 Listen to a tab: live drums, fullness and drops from another browser tab
+- [ ] A.9 Try A.8 with Spotify and Apple Music on a real computer
 - [ ] A.6 Check speed on a real laptop and phone
 - [ ] A.7 **Design review with the owner**

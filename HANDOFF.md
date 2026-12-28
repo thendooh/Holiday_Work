@@ -2,6 +2,17 @@
 
 Newest first.
 
+## Afterglow listens to other tabs (28 December 2026)
+
+**State:** built, all checks passing. **Not tried with Spotify or Apple Music:** that needs a person who is signed in.
+
+- The owner asked for connectors to both. They are not possible within the invariants (see `PROJECT.md`), so they chose this instead.
+- `liveFeel.ts` is pure and tested against songs whose every drum is known. On 8 random songs it was not tuned on, it felt at least 95% of kicks in 7 and about 85% in the other, where bass notes sit on top of the kicks. Bass notes and hats give a soft pulse by design.
+- **A drop needs bass that went away and came back.** Bass arriving for the first time is not called a drop, because it sounds the same as drums simply joining in.
+- `listen.spec.ts` shares a real tab. It needs the full browser and an unmuted one; the test file says why.
+- The button appears only in Chrome and Edge on a computer. Hosted previews block it as well.
+- Listening uses real time, not picture time, so slow machines still hear correctly.
+
 ## Milestones 3, 4 and 5, a new design, and Afterglow (23 December 2026)
 
 **State:** built, all checks passing. The owner waived design reviews and asked for the work to be finished, then gave new direction: the visualizer is a separate task and needs far higher quality, and the editor's design language needed work. Both are done and **neither has been seen by the owner yet**.

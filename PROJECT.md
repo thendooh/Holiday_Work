@@ -128,4 +128,6 @@ The brief asked for `captureStream()` and `MediaRecorder`. Measured on a finishe
 - **Nebula:** real volume, lit from inside, with dust that casts shadows. Mostly dark, with a hot heart. Every scene sets two hues against each other, taken from real emission nebulas.
 - **Ribbons:** the waveform line old media players had, woven from 64 strands, each a slightly older moment. Never bars. Never ghost copies of earlier frames.
 - **Scenes melt.** Every property blends, so one place flies into the next, ideally on a drop.
+- **Listening to a tab** (`liveFeel.ts`, `tabSound.ts`) follows music from another browser tab as it plays. It feels drums, fullness and drops, but cannot see a drop coming. The browser only offers sound together with a picture, so the picture is thrown away at once. Nothing is recorded, stored or sent.
+- **No Spotify or Apple Music connector.** Neither gives apps the sound itself, Spotify forbids syncing its songs to video, and signing in would break invariant 2. Decided with the owner in December 2026.
 - **Everything eases.** Light swells and sinks; it never strobes. "Reduce motion" removes the pulses.

@@ -36,7 +36,7 @@ test('plays a song in light, privately, and gets out of the way', async ({ page,
   await expect(page.getByRole('status')).toHaveText('Veil');
 
   // Left alone, there is only the picture. The slightest touch brings the controls back.
-  await page.locator('[data-sky]').hover({ position: { x: 5, y: 5 } });
+  await page.mouse.move(5, 5);
   await expect(page.locator('body')).toHaveClass(/resting/, { timeout: 15_000 });
   await page.mouse.move(200, 100);
   await expect(page.locator('body')).not.toHaveClass(/resting/);
