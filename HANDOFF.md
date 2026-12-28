@@ -2,6 +2,19 @@
 
 Newest first.
 
+## The grown-up redesign (28 December 2026)
+
+**State:** built. Waiting for the owner's reaction, with sound on.
+
+- The owner said the app "seems childish". The causes and the rules that prevent them are in `PROJECT.md`, under the design system.
+- **Eight real clips** replace the drawn ones. They come from Netflix's openly licensed "Chimera". `src/demo/footage/CREDITS.md` has the terms, and a warning: other copies of the same film carry a stricter licence.
+- **The opening film is a real export** from the app: the demo song and samples, trimmed around the drop. Remake it if the look of edits changes.
+- **The demo song** is now `demoTrack.ts`: 128 bpm house, about -14.7 LUFS. Nobody has listened to it yet. It was judged by measurements and by the rhythm engine.
+- Steps are now called Song, Clips, Edit, Export. "Moments" and "Magic sync" are gone.
+- Sample moments are chosen by eye. People's own clips still go through `clipSense.ts`.
+- **Size:** the samples and film make the first visit a download of roughly 10 MB, most of it in the background.
+- **Safari 17.3 and older** may not play the samples (VP9). They show small still pictures instead. People's own clips are not affected.
+
 ## Afterglow listens to other tabs (28 December 2026)
 
 **State:** built, all checks passing. **Not tried with Spotify or Apple Music:** that needs a person who is signed in.

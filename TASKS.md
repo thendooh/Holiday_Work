@@ -84,6 +84,17 @@ Each milestone ends with a passing `npm run verify`, a self-review, and a **desi
 - [x] 5.12 Export at 1080 x 1920 by default
 - [ ] 5.7 **Final design review**
 
+## Milestone 6: Grown up
+
+From the owner's review: "at the moment it just seems childish".
+
+- [x] 6.1 Real camera footage for the samples, with its licence checked and credited
+- [x] 6.2 An opening film made in PulseCut, in place of the diagram
+- [x] 6.3 A properly produced demo song on the same exactly known bars
+- [x] 6.4 One accent, film frames on the timeline, quieter type and controls, plainer words
+- [x] 6.5 Videos play from the offline copy in browsers that ask for them in pieces
+- [ ] 6.6 **Design review with the owner**, with sound on
+
 ## Afterglow: the visualizer
 
 A separate product since 23 December 2026, by the owner's direction.

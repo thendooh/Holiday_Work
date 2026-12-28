@@ -9,7 +9,7 @@ export interface ClipActions {
   onRemove: (clip: ClipSource) => void;
 }
 
-const THUMB = { width: 72, height: 96 };
+const THUMB = { width: 63, height: 112 };
 
 export function showClips(
   list: HTMLElement,
@@ -36,9 +36,9 @@ export function showClips(
       name.textContent = clip.name;
       const about = document.createElement('span');
       about.textContent = clip.isPhoto
-        ? 'Photo, with a slow drift'
+        ? 'Photo'
         : pin === undefined
-          ? 'PulseCut picks the moment'
+          ? `Best moment at ${(clip.moments[0] ?? 0).toFixed(1)} s`
           : `Pinned at ${pin.toFixed(1)} s`;
       const actions = document.createElement('div');
       if (!clip.isPhoto) {

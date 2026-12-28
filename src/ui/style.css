@@ -1,19 +1,19 @@
 /*
- * Color belongs to the music. The app is the neutral grey of a grading room, so that footage looks
- * true and the only color on screen is a hit, a snap or a drop. Keep in step with palette.ts.
+ * A grading room: neutral, dim and quiet, so that the footage is the brightest and most colorful
+ * thing on screen. The one accent belongs to the drop. Keep in step with palette.ts.
  */
 :root {
-  --room: #242527;
-  --well: #18191a;
-  --panel: #2e3032;
-  --control: #3d3f42;
-  --edge: #55585c;
-  --ink: #f4f4f2;
-  --ink-soft: #b9bbbe;
-  --kick: #ff7f5c;
-  --snare: #7fd0f5;
-  --pulse: #b4b7bb;
-  --drop: #ffd65c;
+  --room: #1c1d1e;
+  --well: #111212;
+  --panel: #252628;
+  --control: #313335;
+  --edge: #484b4e;
+  --ink: #f1f1ef;
+  --ink-soft: #a4a7aa;
+  --kick: #dededb;
+  --snare: #85898d;
+  --pulse: #5c6064;
+  --drop: #e0b050;
   --gutter: clamp(1rem, 3vw, 2rem);
   color-scheme: dark;
 }
@@ -54,10 +54,10 @@ ul {
 }
 
 h2 {
-  font-size: 1.5rem;
-  font-weight: 650;
-  font-stretch: 116%;
-  line-height: 1.15;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 h3 {
@@ -81,15 +81,16 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 1rem;
+  gap: 0 1.5rem;
+  min-height: 3.75rem;
   padding: 0.5rem var(--gutter);
 }
 
 .wordmark {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 750;
-  font-stretch: 125%;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .project-controls {
@@ -109,9 +110,18 @@ h3 {
 }
 
 .status {
-  min-height: 1.5rem;
-  padding-inline: var(--gutter);
+  flex: 1;
   color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* On phones the message gets a line of its own under the name. */
+@media (max-width: 47.99rem) {
+  .status {
+    order: 1;
+    flex-basis: 100%;
+    min-height: 1.5rem;
+  }
 }
 
 /* Controls */
@@ -123,10 +133,11 @@ h3 {
   min-height: 2.75rem;
   padding: 0.5rem 1.125rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--ink);
   color: var(--well);
   font: inherit;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -176,39 +187,133 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* First screen */
+/* First screen: the film is the page, and the words stand in front of it. */
+
+body:has(.welcome:not([hidden])) .wordmark {
+  line-height: 2.75rem;
+}
+
+body:has(.welcome:not([hidden])) .top {
+  align-content: start;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
 
 .welcome {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  overflow: hidden;
+  min-height: 100dvh;
+  padding: 45dvh var(--gutter) 1.25rem;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  background: var(--well);
+}
+
+.film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Keeps the words readable whatever the film is showing behind them. */
+.film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(17 18 18 / 0.55),
+    rgb(17 18 18 / 0) 18%,
+    rgb(17 18 18 / 0.1) 34%,
+    rgb(17 18 18 / 0.86) 62%,
+    rgb(17 18 18 / 0.95)
+  );
+  pointer-events: none;
+}
+
+.film .button {
+  position: absolute;
+  top: 0.5rem;
+  right: var(--gutter);
+  z-index: 2;
+  padding-inline: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.film .button:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.pitch {
+  position: relative;
+  display: grid;
   gap: 1.25rem;
-  padding: 1rem var(--gutter) 2rem;
 }
 
 .invitation {
-  max-width: 11em;
-  font-size: clamp(2.5rem, 8.5vw, 6.5rem);
-  font-weight: 700;
-  font-stretch: 118%;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  max-width: 9em;
+  font-size: clamp(2.75rem, 7.2vw, 6.75rem);
+  font-weight: 520;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .lead {
-  max-width: 34em;
-  font-size: 1.1875rem;
+  max-width: 30em;
+  font-size: 1.125rem;
   text-wrap: pretty;
 }
 
-/* Runs off both sides of the screen, the way a song runs on past the part you hear. */
-.overture {
-  display: block;
-  width: calc(100% + 2 * var(--gutter));
-  height: clamp(9rem, 30dvh, 20rem);
-  margin: 0.5rem calc(-1 * var(--gutter));
+.credit {
+  position: relative;
+  max-width: 46em;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* With room to spare, the film stands beside the words at its full height, uncropped. */
+@media (min-width: 56rem) and (min-aspect-ratio: 1.15) {
+  .welcome {
+    justify-content: space-between;
+    padding: 5rem calc(56.25dvh + 2 * var(--gutter)) 1.5rem var(--gutter);
+  }
+
+  .film {
+    left: auto;
+    aspect-ratio: 9 / 16;
+  }
+
+  .film::after {
+    display: none;
+  }
+
+  .film .button {
+    inset: auto calc(100% + var(--gutter)) 1.25rem auto;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .pitch {
+    gap: 1.75rem;
+    margin-block: auto;
+  }
+
+  .credit {
+    padding-right: 7rem;
+  }
 }
 
 /* Editor: on phones a single column, with the picture always in view */
@@ -332,7 +437,7 @@ h3 {
   min-height: 2.75rem;
   padding: 0 0.625rem;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   background: none;
   color: var(--ink-soft);
   font: inherit;
@@ -421,7 +526,7 @@ h3 {
   width: 100%;
   padding: 0.75rem 1rem;
   border: 0;
-  border-left: 4px solid transparent;
+  border-left: 2px solid transparent;
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -439,7 +544,7 @@ h3 {
 }
 
 .parts strong {
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -451,7 +556,7 @@ h3 {
 .lane {
   display: block;
   width: 100%;
-  height: 5rem;
+  height: 4rem;
   background: var(--well);
 }
 
@@ -460,10 +565,17 @@ h3 {
   gap: 0.75rem;
 }
 
+.legend > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+}
+
 .legend dt {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   font-weight: 600;
 }
 
@@ -472,36 +584,27 @@ h3 {
   color: var(--ink-soft);
 }
 
-/* The same shapes the rhythm lane draws. */
+/* The same marks the rhythm lane draws. */
 .legend dt::before {
   content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
+  width: 2px;
+  height: 0.375rem;
   background: var(--pulse);
 }
 
 .legend .kick dt::before {
-  width: 0.375rem;
-  height: 1.25rem;
-  border-radius: 0.2rem;
+  height: 1.125rem;
   background: var(--kick);
 }
 
 .legend .snare dt::before {
-  width: 0.875rem;
-  height: 1.125rem;
-  border-radius: 0;
+  height: 0.6875rem;
   background: var(--snare);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
 .legend .drop dt::before {
-  width: 1.25rem;
-  height: 1.125rem;
-  border-radius: 0;
+  height: 1.25rem;
   background: var(--drop);
-  clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
 
 /* Moments */
@@ -519,8 +622,9 @@ h3 {
 }
 
 .clips canvas {
-  width: 72px;
-  height: 96px;
+  width: 63px;
+  height: 112px;
+  border-radius: 2px;
 }
 
 .clips li > div {
@@ -542,12 +646,21 @@ h3 {
 .clips li div div {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: 0 1.25rem;
   margin-top: auto;
 }
 
 .clips .button {
-  padding-inline: 0.875rem;
+  padding-inline: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.35em;
+}
+
+.clips .button:hover:not(:disabled) {
+  background: none;
+  text-decoration-color: currentcolor;
 }
 
 /* Magic sync and export */
@@ -604,9 +717,6 @@ legend {
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 0.75rem;
   width: 100%;
 }
 
@@ -640,29 +750,20 @@ select {
   font: inherit;
 }
 
+.row + .row {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--control);
+}
+
 .hint {
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+  max-width: none;
   color: var(--ink-soft);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
-.hint:hover,
-.hint[aria-expanded='true'] {
-  background: var(--control);
-  color: var(--ink);
-}
-
-.hint-text {
-  grid-column: 1 / -1;
-  padding-bottom: 0.5rem;
-  color: var(--ink-soft);
+.row:has([type='checkbox']) .hint {
+  padding-left: 2rem;
 }
 
 .exporting {

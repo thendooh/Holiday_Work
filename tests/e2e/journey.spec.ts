@@ -22,10 +22,10 @@ const addClips = (page: Page, ...names: string[]) =>
 const clips = (page: Page) => page.locator('[data-clip-list] li');
 
 test('own clips replace the samples, and undo brings back what was removed', async ({ page }) => {
-  await page.getByRole('button', { name: 'Next: add your moments' }).click();
-  await expect(clips(page)).toHaveCount(6);
+  await page.getByRole('button', { name: 'Next: add your clips' }).click();
+  await expect(clips(page)).toHaveCount(8);
   await addClips(page, 'counter.mp4', 'sideways.jpg');
-  await expect(status(page)).toHaveText('2 moments added.');
+  await expect(status(page)).toHaveText('2 clips added.');
   await expect(clips(page)).toHaveText([/counter\.mp4/, /sideways\.jpg/]);
 
   await page.getByRole('button', { name: 'Remove counter.mp4' }).click();
@@ -33,53 +33,52 @@ test('own clips replace the samples, and undo brings back what was removed', asy
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(clips(page)).toHaveCount(2);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(clips(page)).toHaveCount(6);
+  await expect(clips(page)).toHaveCount(8);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   await page.getByRole('button', { name: 'Redo' }).click();
   await expect(clips(page)).toHaveCount(2);
 });
 
 test('a file the browser cannot open gets a helpful answer', async ({ page }) => {
-  await step(page, 'Moments');
+  await step(page, 'Clips');
   await page
     .locator('[data-clips]')
     .setInputFiles([
       { name: 'IMG_1.mov', mimeType: 'video/quicktime', buffer: Buffer.from('not a video') },
     ]);
   await expect(status(page)).toContainText('can’t open IMG_1.mov');
-  await expect(clips(page)).toHaveCount(6);
+  await expect(clips(page)).toHaveCount(8);
 });
 
 test('pinning a moment plays it landing, and can be undone', async ({ page }) => {
-  await step(page, 'Moments');
-  await page.getByRole('button', { name: 'Pin a moment in Beach leap' }).click();
+  await step(page, 'Clips');
+  await page.getByRole('button', { name: 'Pin a moment in Layup' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Moment in clip').fill('5');
+  await dialog.getByLabel('Moment in clip').fill('1.5');
   await dialog.getByRole('button', { name: 'Forward a frame' }).click();
-  await expect(dialog).toContainText('5.03 s');
+  await expect(dialog).toContainText('1.53 s');
   await dialog.getByRole('button', { name: 'Pin this moment' }).click();
   await expect(dialog).toBeHidden();
   await expect(status(page)).toHaveText(/^Pinned\. It lands on the beat at 0:\d\d\. Watch\.$/);
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-  await expect(clips(page).nth(1)).toContainText('Pinned at 5.0 s');
+  await expect(clips(page).filter({ hasText: 'Layup' })).toContainText('Pinned at 1.5 s');
   // It stops by itself soon after the landing.
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(clips(page).nth(1)).toContainText('PulseCut picks the moment');
+  await expect(clips(page).filter({ hasText: 'Layup' })).toContainText('Best moment at 1.6 s');
 });
 
 test('every setting explains itself in one sentence', async ({ page }) => {
-  await step(page, 'Magic sync');
-  const hints = page.getByRole('button', { name: /^About / });
-  await expect(hints).toHaveCount(6);
-  for (const hint of await hints.all()) await hint.click();
-  const texts = await page.locator('.hint-text').allTextContents();
-  for (const text of texts) expect(text.match(/\./g)).toHaveLength(1);
-  await expect(page.locator('.hint-text').first()).toBeVisible();
+  await step(page, 'Edit');
+  const settings = page.locator('[data-look] [aria-describedby]');
+  await expect(settings).toHaveCount(6);
+  for (const setting of await settings.all()) {
+    await expect(setting).toHaveAccessibleDescription(/^[^.]+\.$/);
+  }
 });
 
 test('a different cut really is different', async ({ page }) => {
-  await step(page, 'Magic sync');
+  await step(page, 'Edit');
   const strip = async () => (await page.locator('[data-strip]').screenshot()).toString('base64');
   await page.getByRole('button', { name: 'Try another cut' }).click();
   await page.getByRole('button', { name: 'Pause' }).click();
@@ -91,13 +90,13 @@ test('a different cut really is different', async ({ page }) => {
 
 test('exports a tall video that cuts on the drop, without the guide', async ({ page }) => {
   test.setTimeout(240_000); // Test machines have no graphics chip, so exporting is slow here.
-  await step(page, 'Moments');
+  await step(page, 'Clips');
   await addClips(page, 'sideways.jpg', 'counter.mp4');
-  await expect(status(page)).toHaveText('2 moments added.');
+  await expect(status(page)).toHaveText('2 clips added.');
   const part = page.locator('[data-drop]').first();
   const dropsAt =
     Number(await part.getAttribute('data-drop')) - Number(await part.getAttribute('data-start'));
-  await step(page, 'Magic sync');
+  await step(page, 'Edit');
   await page.getByRole('combobox', { name: 'Transition' }).selectOption('cut');
   await page.getByRole('checkbox', { name: 'TikTok safe zone' }).check();
   await step(page, 'Export');
@@ -144,6 +143,19 @@ test('exports a tall video that cuts on the drop, without the guide', async ({ p
   await expect(page.getByRole('link', { name: 'Save video' })).toBeHidden();
 });
 
+test('the sample clips are real videos, and every one of them plays', async ({ page }) => {
+  await step(page, 'Clips');
+  for (const button of await page.getByRole('button', { name: /^Pin a moment in/ }).all()) {
+    await button.click();
+    const view = page.getByRole('img', { name: 'The clip at this moment' });
+    const look = async () => (await view.screenshot()).toString('base64');
+    const first = await look();
+    await page.getByLabel('Moment in clip').fill('0.2');
+    await expect.poll(look).not.toBe(first);
+    await page.getByRole('button', { name: 'Close' }).click();
+  }
+});
+
 test('export can be cancelled', async ({ page }) => {
   await step(page, 'Export');
   await page.getByRole('button', { name: 'Export video' }).click();
@@ -156,7 +168,14 @@ test('opens without a connection', async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await context.setOffline(true);
+  const film = page.waitForResponse((response) => response.url().endsWith('.webm'));
   await page.reload();
+  const headers = (await film).headers();
+  expect((await film).status()).toBe(206);
+  expect(headers['content-range']).toMatch(/^bytes 0-\d+\/\d+$/);
+  await expect
+    .poll(() => page.locator('[data-film]').evaluate((v) => (v as HTMLVideoElement).readyState))
+    .toBeGreaterThan(1);
   await page.getByRole('button', { name: 'Try the demo song' }).click();
   await expect(status(page)).toContainText('one big drop');
   await context.setOffline(false);

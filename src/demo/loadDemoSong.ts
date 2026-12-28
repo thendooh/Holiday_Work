@@ -1,12 +1,24 @@
-import { analyzeInBackground, type LoadedSong } from '../engine/audio/browser/loadSong';
-import { DEMO_SONG } from './demoSong';
-import { renderTrack } from './synthTrack';
+import { loadBuffer, type LoadedSong } from '../engine/audio/browser/loadSong';
+import type { StereoTrack } from './demoTrack';
 
-/** Synthesizes the demo song on the spot. It goes through the same analysis as any upload. */
+/** Makes the demo song on the spot. It then goes through the same analysis as any upload. */
 export async function loadDemoSong(context: BaseAudioContext): Promise<LoadedSong> {
-  const { samples, sampleRate } = renderTrack(DEMO_SONG);
-  const audio = context.createBuffer(1, samples.length, sampleRate);
-  audio.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
-  const analysis = await analyzeInBackground({ samples, sampleRate });
-  return { name: 'Demo song', audio, analysis };
+  const { left, right, sampleRate } = await produceInBackground();
+  const audio = context.createBuffer(2, left.length, sampleRate);
+  audio.copyToChannel(left as Float32Array<ArrayBuffer>, 0);
+  audio.copyToChannel(right as Float32Array<ArrayBuffer>, 1);
+  return loadBuffer('Demo song', audio);
+}
+
+/** It takes a second or two, so it runs on another thread and the page stays responsive. */
+function produceInBackground(): Promise<StereoTrack> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./demo.worker.ts', import.meta.url), { type: 'module' });
+    const finish = (settle: () => void): void => {
+      worker.terminate();
+      settle();
+    };
+    worker.onmessage = ({ data }: MessageEvent<StereoTrack>) => finish(() => resolve(data));
+    worker.onerror = (event) => finish(() => reject(new Error(event.message)));
+  });
 }

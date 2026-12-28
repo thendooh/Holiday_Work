@@ -1,5 +1,5 @@
-import { createDemoClips } from '../demo/demoClips';
 import { loadDemoSong } from '../demo/loadDemoSong';
+import { loadSampleClips } from '../demo/sampleClips';
 import { loadSong, UnreadableAudioError, type LoadedSong } from '../engine/audio/browser/loadSong';
 import type { Highlight } from '../engine/audio/types';
 import { ClipLibrary } from '../engine/render/clipLibrary';
@@ -14,8 +14,7 @@ import { drawCutStrip } from './cutStrip';
 import { EditView } from './editView';
 import { ExportPanel } from './exportPanel';
 import { find, formatTime } from './format';
-import { addHints } from './hints';
-import { drawOverture } from './overture';
+import { OpeningFilm } from './openingFilm';
 import { PinEditor } from './pinEditor';
 import { Player } from './player';
 import { firstPart, NEW_PROJECT, produce, type Look, type Project } from './project';
@@ -43,7 +42,8 @@ export function startApp(): void {
   const say = (message: string): void => void (status.textContent = message);
   const player = new Player(() => (playButton.textContent = player.playing ? 'Pause' : 'Play'));
   const library = new ClipLibrary();
-  const samples = createDemoClips();
+  const film = new OpeningFilm();
+  let samples: ClipSource[] = [];
   const history = new History<Project>(NEW_PROJECT);
   let loaded: LoadedSong | null = null;
   let production: Production | null = null;
@@ -73,7 +73,6 @@ export function startApp(): void {
     },
     say,
   );
-  addHints();
   const named = (name: string) => lookForm.elements.namedItem(name) as HTMLSelectElement;
   named('transition').append(
     ...TRANSITION_KINDS.map((kind) => new Option(TRANSITION_LABELS[kind], kind)),
@@ -83,6 +82,7 @@ export function startApp(): void {
   const showParts = (visible: boolean): void => {
     songParts.forEach((part) => (part.hidden = !visible));
     welcome.hidden = visible;
+    film.show(!visible);
   };
   showParts(false);
 
@@ -117,8 +117,8 @@ export function startApp(): void {
       onRemove: removeClip,
     });
     find('moments-note').textContent = own.length
-      ? 'Pin the split second that matters, or leave it to PulseCut.'
-      : 'These samples hold your place. They step aside when you add your own.';
+      ? 'Pin the split second that matters, or let PulseCut find it.'
+      : 'This is sample footage. Your own clips replace it.';
     exporter.reset();
     if (!loaded) return;
     production = produce(project, loaded.analysis, clips);
@@ -160,8 +160,13 @@ export function startApp(): void {
     const request = ++latest;
     say(`Listening to ${label}`);
     try {
-      const song = await load();
+      const [song, footage] = await Promise.all([
+        load(),
+        // Someone's own song must open even if our samples do not.
+        samples.length ? samples : loadSampleClips().catch(() => []),
+      ]);
       if (request !== latest) return;
+      samples = footage;
       loaded = song;
       player.load(song.audio);
       find('highlights').replaceChildren(...song.analysis.highlights.map(partButton));
@@ -220,7 +225,7 @@ export function startApp(): void {
     }
     if (project !== latest) return;
     if (added.length) change({ clipIds: [...history.present.clipIds, ...added] });
-    const good = added.length === 1 ? '1 moment added.' : `${added.length} moments added.`;
+    const good = added.length === 1 ? '1 clip added.' : `${added.length} clips added.`;
     const bad = `This browser can’t open ${refused.join(', ')}. On an iPhone, choose Settings, Camera, Formats, Most Compatible, or open PulseCut in Safari.`;
     say([added.length ? good : '', refused.length ? bad : ''].filter(Boolean).join(' '));
   }
@@ -352,18 +357,9 @@ export function startApp(): void {
   fullscreen.addEventListener('click', () => void stage.requestFullscreen());
 
   const clock = find('clock');
-  const overture = find<HTMLCanvasElement>('overture');
-  let overtureWidth = 0;
   const drawFrame = (): void => {
     requestAnimationFrame(drawFrame);
-    if (!loaded) {
-      if (overture.clientWidth !== overtureWidth) {
-        overtureWidth = overture.clientWidth;
-        drawOverture(overture);
-      }
-      return;
-    }
-    if (exporter.isBusy) return;
+    if (!loaded || exporter.isBusy) return;
     const { start, end } = history.present.range;
     if (player.playing && player.time >= stopAt) {
       const isEnd = stopAt >= end;

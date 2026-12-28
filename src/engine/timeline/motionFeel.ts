@@ -28,7 +28,7 @@ export const FEELS: Record<MotionFeel, FeelShape> = {
     bounce: 0,
   },
   silky: {
-    label: 'Silky flow',
+    label: 'Smooth',
     hint: 'Slower and smoother, good for calm moments.',
     out: 0.35,
     in: 0.49,
@@ -37,7 +37,7 @@ export const FEELS: Record<MotionFeel, FeelShape> = {
     bounce: 0,
   },
   punchy: {
-    label: 'Punchy bounce',
+    label: 'Punchy',
     hint: 'Lands hard with a tiny bounce.',
     out: 0.16,
     in: 0.4,

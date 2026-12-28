@@ -46,7 +46,7 @@ test('nothing leaves the device from opening the app to clearing the project', a
   });
   await expect(page.getByRole('status')).toContainText('beats a minute');
   // Files that carry a place and a camera name, as phones write them.
-  await page.getByRole('button', { name: 'Moments', exact: true }).click();
+  await page.getByRole('button', { name: 'Clips', exact: true }).click();
   await page.locator('[data-clips]').setInputFiles([
     {
       name: `${PRIVATE_NAME}.mp4`,
@@ -59,12 +59,12 @@ test('nothing leaves the device from opening the app to clearing the project', a
       buffer: readFileSync('tests/media/sideways.jpg'),
     },
   ]);
-  await expect(page.getByRole('status')).toHaveText('2 moments added.');
+  await expect(page.getByRole('status')).toHaveText('2 clips added.');
   await page.getByRole('button', { name: /^Pin a moment/ }).click();
   await page.getByLabel('Moment in clip').fill('2.5');
   await page.getByRole('button', { name: 'Pin this moment' }).click();
   await expect(page.getByRole('status')).toContainText('It lands on the beat');
-  await page.getByRole('button', { name: 'Magic sync', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('combobox', { name: 'Transition' }).selectOption('spin');
   await page.getByRole('checkbox', { name: 'Color split' }).check();
   await page.getByLabel('Wide 16:9').check();

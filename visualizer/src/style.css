@@ -47,11 +47,10 @@ main {
 
 h1 {
   margin: 0;
-  font-size: clamp(3rem, 11vw, 8rem);
-  font-weight: 300;
-  font-stretch: 125%;
+  font-size: clamp(2.75rem, 7.2vw, 6.75rem);
+  font-weight: 420;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 p {
@@ -79,8 +78,8 @@ p {
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 550;
   cursor: pointer;
 }
 

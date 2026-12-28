@@ -20,7 +20,11 @@ export async function loadSong(context: BaseAudioContext, file: File): Promise<L
   } catch (cause) {
     throw new UnreadableAudioError(`Could not decode ${file.name}`, { cause });
   }
-  const name = file.name.replace(/\.[^.]+$/, '');
+  return loadBuffer(file.name.replace(/\.[^.]+$/, ''), audio);
+}
+
+/** Analyzes sound that is already decoded. */
+export async function loadBuffer(name: string, audio: AudioBuffer): Promise<LoadedSong> {
   return { name, audio, analysis: await analyzeInBackground(await toMono(audio)) };
 }
 
@@ -40,7 +44,7 @@ async function toMono(audio: AudioBuffer): Promise<MonoAudio> {
 }
 
 /** Runs the analysis on another thread, so the page stays smooth. Takes over `samples`. */
-export function analyzeInBackground({ samples, sampleRate }: MonoAudio): Promise<SongAnalysis> {
+function analyzeInBackground({ samples, sampleRate }: MonoAudio): Promise<SongAnalysis> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./analysis.worker.ts', import.meta.url), {
       type: 'module',

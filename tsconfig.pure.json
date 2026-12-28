@@ -7,6 +7,7 @@
     "src/engine/audio/*.ts",
     "src/engine/timeline/**/*.ts",
     "src/demo/demoSong.ts",
+    "src/demo/demoTrack.ts",
     "src/demo/synthTrack.ts"
   ]
 }

@@ -44,7 +44,13 @@ export default tseslint.config(
     // Runs outside the page. It may fetch, because it only ever sees the app's own files.
     files: ['src/serviceWorker.js'],
     languageOptions: {
-      globals: { self: 'readonly', caches: 'readonly', URL: 'readonly', fetch: 'readonly' },
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+        Response: 'readonly',
+      },
     },
   },
   {

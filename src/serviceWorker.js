@@ -34,6 +34,30 @@ self.addEventListener('fetch', (event) => {
     caches
       .open(CACHE)
       .then((cache) => cache.match(wanted, { ignoreVary: true }))
-      .then((saved) => saved ?? fetch(request)),
+      .then((saved) => (saved ? inPieces(request, saved) : fetch(request))),
   );
 });
+
+/** Browsers ask for videos a piece at a time, and Safari refuses to play one that arrives whole. */
+async function inPieces(request, saved) {
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') ?? '');
+  if (!range) return saved;
+  const whole = await saved.blob();
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : Infinity, whole.size - 1);
+  if (start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'content-range': `bytes */${whole.size}` },
+    });
+  }
+  return new Response(whole.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'accept-ranges': 'bytes',
+      'content-length': String(end - start + 1),
+      'content-range': `bytes ${start}-${end}/${whole.size}`,
+      'content-type': saved.headers.get('content-type') ?? whole.type,
+    },
+  });
+}

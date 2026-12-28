@@ -45,7 +45,7 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
   // Paused a hair after the drop's cut, where every transition looks different.
   const drop = Number(await page.locator('[data-drop]').first().getAttribute('data-drop'));
   await page.getByLabel('Position in song').fill((drop + 0.05).toFixed(2));
-  await page.getByRole('button', { name: 'Magic sync', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   const looks = new Set<string>();
   for (const kind of ['Hard cut', 'Spin', 'Whip left', 'Zoom in']) {
     await page.getByRole('combobox', { name: 'Transition' }).selectOption({ label: kind });
@@ -53,7 +53,7 @@ test('the demo edit plays, and transitions, feels and shapes can be changed', as
     looks.add(await look());
   }
   const snappy = await look();
-  await page.getByRole('combobox', { name: 'Feel' }).selectOption({ label: 'Silky flow' });
+  await page.getByRole('combobox', { name: 'Feel' }).selectOption({ label: 'Smooth' });
   await expect.poll(look).not.toBe(snappy);
 
   const shape = async () => {
@@ -116,7 +116,7 @@ test('nothing spills off the side of the screen', async ({ page }) => {
   await page.getByRole('button', { name: 'Try the demo song' }).click();
   await expect(status(page)).toContainText('beats a minute');
   const { width, height } = page.viewportSize()!;
-  for (const step of ['Song', 'Moments', 'Magic sync', 'Export'])
+  for (const step of ['Song', 'Clips', 'Edit', 'Export'])
     for (const size of [width, 340]) {
       await page.setViewportSize({ width: size, height });
       await page.getByRole('button', { name: step, exact: true }).click();

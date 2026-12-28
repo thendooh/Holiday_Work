@@ -24,7 +24,7 @@ export const TRANSITION_LABELS: Record<TransitionKind, string> = {
   'pan-up': 'Whip up',
   'pan-down': 'Whip down',
   spin: 'Spin',
-  'cross-zoom': 'Soft zoom blend',
+  'cross-zoom': 'Dissolve',
 };
 
 export interface Transition {

@@ -19,7 +19,7 @@ The owner set these on 23 December 2026. They are permanent. No feature, deadlin
 Edits are made for TikTok from real phone footage. They must look clean, cinematic and modern.
 
 - **Restrained by default.** Shake, flash, zoom and mirrored edges are felt more than seen. The color split is off until chosen, and default edits never spin. The exact limits are in `impact.ts`, and `frame.test.ts` enforces them.
-- **The drawn demo clips are only stand-ins.** Tune every effect for real camera footage.
+- **Everything on screen is real footage.** The samples and the opening film are camera footage of real people and places. No drawn scenes, mascots, toy shapes or bleeps. Tune every effect for real camera footage.
 - **Skin stays natural.** No effect may bleach, muddy, tint or flatten a face. `picture.spec.ts` checks all ten Monk Skin Tone shades, in light and shade, beside a dark or bright background, with "Keep it tasteful" on and off.
 - **TikTok first.** 9:16 at 1080 × 1920 is the default. The safe-zone guide lies over the preview as a separate element and is never painted into a frame, so it cannot be exported.
 
@@ -39,8 +39,8 @@ People add videos, photos and music from their own lives.
 ## The four steps
 
 1. **Pick the vibe.** Choose a song. PulseCut suggests the best 15 to 30 seconds.
-2. **Add your moments.** Clips and photos, any shape.
-3. **Magic sync.** One tap builds the edit. "Pin the moment" puts the laugh, jump or splash right on the beat.
+2. **Your clips.** Clips and photos, any shape.
+3. **The edit.** Built for them the moment there is a song. "Pin the moment" puts the laugh, jump or splash right on the beat.
 4. **Export.** A finished video, made on the device.
 
 ## Architecture
@@ -67,7 +67,10 @@ Data flows one way: song and clips → analysis → timeline → frames → scre
   - `editPainter.ts` joins the two. Preview and export each have one
   - `exportEdit.ts` picks `buildEdit.ts` (frame by frame) or `recordEdit.ts` (live recording, the fallback)
 - `src/ui/`: the app around the engine.
-- `src/demo/`: a small synth. It is both the demo soundtrack and the ground truth for tests.
+- `src/demo/`: the demo song and sample clips.
+  - `synthTrack.ts` is a plain drum machine whose every hit is known: the ground truth for tests
+  - `demoTrack.ts` is the song people hear, produced on the same bars
+  - `footage/` holds the clips. **Read `footage/CREDITS.md` before adding or replacing any**
 - `src/serviceWorker.js`: keeps a copy of the app itself for offline use, and nothing else.
 - `visualizer/`: **Afterglow, a separate product** with its own page, build and design. It borrows the rhythm engine. PulseCut never imports from it.
 
@@ -102,22 +105,23 @@ The brief asked for `captureStream()` and `MediaRecorder`. Measured on a finishe
 
 ## Design system: PulseCut
 
-**Color belongs to the music.** The app is the neutral grey of a grading room, so footage looks true. The only color on screen is a hit, a snap or a drop. The memorable thing is the **cut strip**: every shot as a picture, exactly as wide as it is long, sitting under the music it was cut to.
+**The footage is the design.** The app is a grading room: dim, neutral and quiet, so that people's own pictures are the brightest and most colorful thing on screen. It should feel like a professional's tool that happens to be easy, never like a toy. The memorable thing is the **cut strip**: every shot as a strip of film, exactly as wide as it is long, under the music it was cut to.
+
+The owner's review on 28 December 2026 was that the first version "seems childish". What caused it, and must not come back: drawn scenes as samples, a bleepy demo tune, coral, sky blue and yellow markings, shapes like flags and diamonds, round "?" buttons, wide heavy headings, and words like "magic".
 
 | Token                            | Value                           | Use                                                 |
 | -------------------------------- | ------------------------------- | --------------------------------------------------- |
-| `--room`, `--well`               | `#242527`, `#18191a`            | Page, and the dark surround of the picture          |
-| `--panel`, `--control`, `--edge` | `#2e3032`, `#3d3f42`, `#55585c` | Lists, quiet buttons, pressed states                |
-| `--ink`, `--ink-soft`            | `#f4f4f2`, `#b9bbbe`            | Text; ink also fills the one main action per screen |
-| `--kick`                         | `#ff7f5c`                       | Heavy hit, drawn as a **tall bar**                  |
-| `--snare`                        | `#7fd0f5`                       | Snap, drawn as a **diamond**                        |
-| `--pulse`                        | `#b4b7bb`                       | Steady beat, drawn as a **dot**                     |
-| `--drop`                         | `#ffd65c`                       | Drop, drawn as a **wedge** or flag                  |
+| `--room`, `--well`               | `#1c1d1e`, `#111212`            | Page, and the dark surround of the picture          |
+| `--panel`, `--control`, `--edge` | `#252628`, `#313335`, `#484b4e` | Lists, quiet buttons, pressed states                |
+| `--ink`, `--ink-soft`            | `#f1f1ef`, `#a4a7aa`            | Text; ink also fills the one main action per screen |
+| `--kick`, `--snare`, `--pulse`   | `#dededb`, `#85898d`, `#5c6064` | Heavy hit, snap, steady beat: **tall, short, tick** |
+| `--drop`                         | `#e0b050`                       | The drop, and nothing else. The only accent         |
 
-- **Never use a music color for a button, link, border or status.**
-- **Type:** Archivo, bundled. Wide and heavy for headings, normal width for everything else. Sentence case.
-- **Shape:** 4 px corners on controls, none on pictures. No cards, shadows or gradients.
-- **Never color alone:** every kind of hit has its own shape.
+- **The first screen is a finished edit**, made in PulseCut. It shows what the product does before a word is read. People can pause it, and it waits for them if their device asks for less movement.
+- **Type:** Archivo, bundled, at its normal width. Medium weight for the one big headline, small headings everywhere else. Sentence case.
+- **Shape:** 3 px corners on controls. No cards, shadows, badges or decorative gradients. The only gradient keeps words readable over the film on phones.
+- **Never color alone:** every kind of hit has its own height.
+- **Settings explain themselves** in one visible sentence. No help buttons.
 - **Words:** say "heavy hit", "snap" and "drop", not "transient", "onset" or "downbeat". Every hint is one sentence.
 - **Touch targets:** at least 44 px.
 
