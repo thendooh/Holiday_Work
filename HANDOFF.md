@@ -4,7 +4,9 @@ Newest first.
 
 ## The grown-up redesign (28 December 2026)
 
-**State:** built. Waiting for the owner's reaction, with sound on.
+**State:** done. The owner's review: "Looks grown up now". They did not mention the demo song.
+
+**Next:** real phones (5.5), then Safari and Firefox (5.6). Confirm the footage licence before any public launch.
 
 - The owner said the app "seems childish". The causes and the rules that prevent them are in `PROJECT.md`, under the design system.
 - **Eight real clips** replace the drawn ones. They come from Netflix's openly licensed "Chimera". `src/demo/footage/CREDITS.md` has the terms, and a warning: other copies of the same film carry a stricter licence.

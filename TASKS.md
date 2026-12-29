@@ -93,7 +93,8 @@ From the owner's review: "at the moment it just seems childish".
 - [x] 6.3 A properly produced demo song on the same exactly known bars
 - [x] 6.4 One accent, film frames on the timeline, quieter type and controls, plainer words
 - [x] 6.5 Videos play from the offline copy in browsers that ask for them in pieces
-- [ ] 6.6 **Design review with the owner**, with sound on
+- [x] 6.6 **Design review with the owner:** "Looks grown up now"
+- [ ] 6.7 Hear what the owner thinks of the demo song (they have not mentioned it)
 
 ## Afterglow: the visualizer
 
